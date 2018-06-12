@@ -6,7 +6,7 @@ Please assign a value from 0 (highest priority) to 9 (lowest priority) in the pa
 
 Note that many of the "core" (tool and model) modules will naturally be updated quite early as a consequence of working on the "applications" modules. 
 
-Here's the list of all executable files, with a few filled in, semi-organized by major directory. (Note: there is probably a nicer way to organize this but this way is fast and 'get the job done' when time better spent on code.)
+Here's the list of all executable files, with a few filled in, semi-organized by major directory. (Note: there is probably a nicer way to organize this but this way is fast and 'get the job done;' time better spent on code.)
 
 
 - ( ) ./
