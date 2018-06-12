@@ -9,26 +9,70 @@ Note that many of the "core" (tool and model) modules will naturally be updated 
 Here's the list of all executable files, with a few filled in, semi-organized by major directory. (Note: there is probably a nicer way to organize this but this way is fast and 'get the job done;' time better spent on code.)
 
 
-- (0) ./ConsumptionSaving/
-    - (0) ./ConsumptionSaving/ConsIndShockModel-Demos/Try-Alternative-Parameter-Values.py
-    - (0) ./ConsumptionSaving/ConsMarkovModel.py
-    - (0) ./ConsumptionSaving/ConsIndShockModel.py
-    - (0) ./ConsumptionSaving/Demos/Fagereng_demo.py
-    - (0) ./ConsumptionSaving/Demos/MPC_credit_vs_MPC_income.py
-    - (0) ./ConsumptionSaving/Demos/Chinese_Growth.py
-    - (0) ./ConsumptionSaving/Demos/NonDurables_During_Great_Recession.py
-    - (1) ./ConsumptionSaving/ConsumerParameters.py
-    - (0) ./ConsumptionSaving/TractableBufferStockModel.py
-    - (0) ./ConsumptionSaving/ConsRepAgentModel.py
-    - (0) ./ConsumptionSaving/ConsGenIncProcessModel.py
-    - (0) ./ConsumptionSaving/ConsAggShockModel.py
-    - (1) ./ConsumptionSaving/ConsMedModel.py
-    - (0) ./ConsumptionSaving/RepAgentModel.py
-    - (0) ./ConsumptionSaving/ConsPrefShockModel.py
+NOTES:
 
-- (1) ./FashionVictim/
-    - (1) ./FashionVictim/FashionVictimParams.py
-    - (1) ./FashionVictim/FashionVictimModel.py
+- Chinese_Growth produces no output? 
+- need to find and remove the following from all:
+    - "from HARKutilities import warnings  # Because of "patch" to warnings modules"
+- Basic types of error:
+    1. TypeError: '>=' not supported between instances of 'float' and 'NoneType'
+        - Check off when fixed:
+        - [ ] ./ConsumptionSaving/ConsMarkovModel.py
+        - [x] ./ConsumptionSaving/ConsIndShockModel.py
+        - [ ] ./ConsumptionSaving/TractableBufferStockModel.py
+        - [x] ./ConsumptionSaving/ConsPrefShockModel.py
+    2. TypeError: _warning() takes from 1 to 4 positional arguments but 6 were given
+        - ./ConsumptionSaving/ConsGenIncProcessModel.py
+        - ./ConsumptionSaving/ConsAggShockModel.py
+        - **Fixed** by just removing the old "patch"
+    3. raise NotImplementedError(), 'Bicubic interpolation not yet implemented'
+        - ./ConsumptionSaving/ConsMedModel.py
+- [x] NOTE: CONFIRMATION: "does 'TypeError: '>=' not supported' occur in the py2 versions?"
+        - [x] ./ConsumptionSaving/ConsIndShockModel.py
+        - [x] ./ConsumptionSaving/TractableBufferStockModel.py
+        - [x] ./ConsumptionSaving/ConsPrefShockModel.py
+        - [ ] ./ConsumptionSaving/ConsMarkovModel.py
+            - No, breaks halfway through still. Missing attribute.
+            - AttributeError: 'MarkovSmallOpenEconomy' object has no attribute 'PermShkAggDstn'
+        - *So*, for the most part, yes these work
+        
+
+
+OK, so need to prioritize hitting each of the ones above. See 
+
+
+Notes, II: 
+
+- Need to carefully track down the error raised in "ConsIndShockModel" 
+    - **also**, confirm 
+
+
+
+- [ ] (0) ./ConsumptionSaving/
+    - [x] (0) ./ConsumptionSaving/ConsIndShockModel-Demos/Try-Alternative-Parameter-Values.py
+    - [x] (0) ./ConsumptionSaving/Demos/Fagereng_demo.py
+    - [x] (0) ./ConsumptionSaving/Demos/Chinese_Growth.py
+    - [x] (0) ./ConsumptionSaving/Demos/MPC_credit_vs_MPC_income.py
+    - [x] (0) ./ConsumptionSaving/Demos/NonDurables_During_Great_Recession.py
+    - [ ] (0) ./ConsumptionSaving/ConsMarkovModel.py
+        - TypeError: '>=' not supported between instances of 'float' and 'NoneType'
+        - Note: this runs, solves, and produces plots initially; track down error.
+    - [x] (0) ./ConsumptionSaving/ConsIndShockModel.py
+    - [x] (1) ./ConsumptionSaving/ConsumerParameters.py
+    - [x] (0) ./ConsumptionSaving/TractableBufferStockModel.py
+    - [x] (0) ./ConsumptionSaving/ConsRepAgentModel.py
+    - [x] (0) ./ConsumptionSaving/ConsGenIncProcessModel.py
+    - [x] (0) ./ConsumptionSaving/ConsAggShockModel.py
+        - Note: this will take a while -- approximately 2.5 hr -- run last!
+    - [ ] (1) ./ConsumptionSaving/ConsMedModel.py
+        - raise NotImplementedError(), 'Bicubic interpolation not yet implemented'
+    - [x] (0) ./ConsumptionSaving/RepAgentModel.py
+    - [ ] (0) ./ConsumptionSaving/ConsPrefShockModel.py
+        - TypeError: '>=' not supported between instances of 'float' and 'NoneType'
+        - Note: once again, solved some things in between, so this looks like one of the "easier" errors
+- [ ] (1) ./FashionVictim/
+    - [ ] (1) ./FashionVictim/FashionVictimParams.py
+    - [ ] (1) ./FashionVictim/FashionVictimModel.py
 
 - (na) ./SolvingMicroDSOPs/
     - (na) ./SolvingMicroDSOPs/SetupSCFdata.py
