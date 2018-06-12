@@ -67,6 +67,6 @@ Here's the list of all executable files, with a few filled in, semi-organized by
     - ( ) ./cAndCwithStickyE/StickyE_MAIN.py
     - ( ) ./cAndCwithStickyE/StickyEtools.py
     - ( ) ./cAndCwithStickyE/StickyEparams.py
-    - NOTE: assume that these have already been py3-ifyed under the most recent active fork
+    - NOTE: assume that these have already been py3-ifyed under the most recent active fork ([link](https://github.com/llorracc/cAndCwithStickyE-Latest/))
 
 
