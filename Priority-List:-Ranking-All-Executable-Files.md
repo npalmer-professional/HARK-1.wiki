@@ -17,9 +17,13 @@ NOTES:
 - Basic types of error:
     1. TypeError: '>=' not supported between instances of 'float' and 'NoneType'
         - Check off when fixed:
-        - [ ] ./ConsumptionSaving/ConsMarkovModel.py
+        - [x] ./ConsumptionSaving/ConsMarkovModel.py
+            - [ ] Solved TypeError; now error is: 
+                - AttributeError: 'MarkovSmallOpenEconomy' object has no attribute 'PermShkAggDstn'
+                - need to solve this *after* get everything else Py2 & Py3 compliant
         - [x] ./ConsumptionSaving/ConsIndShockModel.py
-        - [ ] ./ConsumptionSaving/TractableBufferStockModel.py
+        - [x] ./ConsumptionSaving/TractableBufferStockModel.py
+            - solved...
         - [x] ./ConsumptionSaving/ConsPrefShockModel.py
     2. TypeError: _warning() takes from 1 to 4 positional arguments but 6 were given
         - ./ConsumptionSaving/ConsGenIncProcessModel.py
@@ -37,16 +41,49 @@ NOTES:
         - *So*, for the most part, yes these work
         
 
-
-OK, so need to prioritize hitting each of the ones above. See 
+OK, so need to prioritize hitting each of the ones above. 
 
 
 Notes, II: 
 
 - Need to carefully track down the error raised in "ConsIndShockModel" 
     - **also**, confirm 
+- Need to play around adn figure out why this one is breaking -- it's missing a distribution, but need to think about this in greater depth, not "quick-patch" it here:
+    - [ ] ./ConsumptionSaving/ConsMarkovModel.py
+- Need to explore what futurize suggests and then re-run all Py2, py3 code. 
+- Need to note "funny" futurize suggestions
+- Need to note that fixed parallel-reliance issue in Market (...???)
+    - and revealed new error in Py3 for FashionVictim! BOOOOOOO. 
+- Visually confirmed that all outputs appear the same. ("Rough and ready" verification.)
 
 
+
+Matt's List, copy-pasted:
+-------------------------
+
+Here is the order of priorities, from DO IT FIRST to DO IT LAST
+
+1. all of the HARKblah.py modules except HARKparallel.py
+2. ConsIndShockModel.py and ConsumerParameters.py
+3. ConsAggShockModel.py
+4. all other /ConsumptionSaving model files
+5. HARKparallel.py
+6. files in /ConsumptionSaving/Demos/
+7. FashionVictim
+...
+98. cstwMPC
+99. cAndCwithStickyE
+100. /Testing files
+
+Jackie already made our cAndCwithStickyE repo work in Python 3, which means those files have already been converted (in that repo) and she got the main HARK files working. I might be wildly wrong, but it shouldn't be too hard to make the whole thing Py3 compatible.
+
+I put the research applications at the bottom of the priority list because it's not really your job to convert them. And they will be removed from the HARK repo (hopefully) soon.
+
+
+
+
+Original List
+-----------------------------------------
 
 - [ ] (0) ./ConsumptionSaving/
     - [x] (0) ./ConsumptionSaving/ConsIndShockModel-Demos/Try-Alternative-Parameter-Values.py
