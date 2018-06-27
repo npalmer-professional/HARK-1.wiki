@@ -327,8 +327,29 @@ Literally just run these files, for both py2 and py3:
         - [x] py2
 
 
-- [ ] ./ConsumptionSaving/
-    - [ ] ConsAggShockModel.py
+- [x] ./ConsumptionSaving/
+    - [x] ConsAggShockModel.py
+        - [x] py3
+        - [x] py2
+        - Note: the Py3 version *claims* to be much slower, however the time indicated appears to be longer than the "wall clock" time for which I ran it -- I am unclear about why this is. We need to externally confirm that this code takes much longer under one vs the other. (One remote but non-trivial possibility: Py3 may have changed how the timing functions work; we need to confirm that we are recording the times that we intend to be recording when we run these).
+        - Py3:
+            - Now solving for the equilibrium of a Cobb-Douglas economy.  This might take a few minutes...
+                - Solving the "macroeconomic" aggregate shocks model took 445.02524 seconds.
+            - Now solving a two-state Markov economy.  This should take a few minutes...
+                - Solving the "macroeconomic" aggregate shocks model took 744.1959099999999 seconds.
+            - Now solving a Krusell-Smith-style economy.  This should take about a minute...
+                - Solving the Krusell-Smith model took 73.90300000000002 seconds.
+            - Now solving an economy with 15 Markov states.  This might take a while...
+                - Solving a model with 15 states took 7172.353585000001 seconds.
+        - Py2: 
+            - Now solving for the equilibrium of a Cobb-Douglas economy.  This might take a few minutes...
+                - Solving the "macroeconomic" aggregate shocks model took 152.691451 seconds.
+            - Now solving a two-state Markov economy.  This should take a few minutes...
+                - Solving the "macroeconomic" aggregate shocks model took 233.763381 seconds.
+            - Now solving a Krusell-Smith-style economy.  This should take about a minute...
+                - Solving the Krusell-Smith model took 70.716613 seconds.
+            - Now solving an economy with 15 Markov states.  This might take a while...
+                - Solving a model with 15 states took 1932.730768 seconds.
 
 - [ ] ./Testing/
     - NOTE: this just answers whether these files *run*, not whether the tests all pass. Some fail, but that should be resolved at another time. 
