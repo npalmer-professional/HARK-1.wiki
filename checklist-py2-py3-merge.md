@@ -7,7 +7,11 @@ steps for each executable file:
     - if major "old_div" suggestion made, **save where this is suggested**: filename and actual file contents suggested, in separate file, so can ask Matt about each of these for integer division. 
 2. compare old vs new files in meld
     - also compare *this* to the futurize suggestions.
-3. when things look fine, run new edited file in both py2 and py3. 
+3. if exists, replace if __name__ == '__main__': with  def demo():
+4. when things look fine, run new edited file in both py2 and py3:
+    from HARK import whatever
+    whatever.demo()  # if needed
+5. After all is done, go remove all the ".bak" files created by futurize
 
 This will be a bit painful but should be pretty thorough.    
 
@@ -29,52 +33,58 @@ Here are all python files from newest version of HARK. I will basically go throu
     - [x] utilities.py
 
 - [ ] ./HARK/HARK/ConsumptionSaving/
-    - [ ] ConsIndShockModel.py
+    - [x] ConsIndShockModel.py
     - [ ] ConsAggShockModel.py
-
-- [ ] ./HARK/HARK/ConsumptionSaving/Demos/
-    - [ ] Fagereng_demo.py
-    - [ ] MPC_credit_vs_MPC_income.py
-    - [ ] Chinese_Growth.py
-    - [ ] NonDurables_During_Great_Recession.py
-    - [ ] __init__.py
+        - [x] Run the "simplest" examples x2
+        - [ ] Run the full examples, which can take a while
 
 - [ ] ./HARK/HARK/ConsumptionSaving/
-    - [ ] ConsMarkovModel.py
-    - [ ] ConsumerParameters.py
-    - [ ] TractableBufferStockModel.py
-    - [ ] ConsRepAgentModel.py
-    - [ ] ConsGenIncProcessModel.py
-    - [ ] ConsMedModel.py
-    - [ ] RepAgentModel.py
-    - [ ] __init__.py
-    - [ ] ConsPrefShockModel.py
+    - [x] ConsMarkovModel.py
+        - [ ] Note: need to create an issue formally when get all this done, about the missing thingy definition.
+    - [x] TractableBufferStockModel.py
+    - [x] ConsRepAgentModel.py
+    - [x] ConsGenIncProcessModel.py
+    - [x] RepAgentModel.py
+    - [x] ConsPrefShockModel.py
+    - [x] ConsumerParameters.py
+    - [x] __init__.py
+    - [x] ConsMedModel.py
+
+        
+- [ ] ./HARK/HARK/ConsumptionSaving/Demos/
+    - [x] Fagereng_demo.py
+    - [x] MPC_credit_vs_MPC_income.py
+    - [x] Chinese_Growth.py
+    - [x] NonDurables_During_Great_Recession.py
+    - [x] __init__.py
 
 - [ ] ./HARK/HARK/ConsumptionSaving/ConsIndShockModelDemos/
-    - [ ] Try-Alternative-Parameter-Values.py
-    - [ ] __init__.py
+    - [x] Try-Alternative-Parameter-Values.py
+    - [x] __init__.py
 
-- [ ] ./HARK/HARK/FashionVictim/
-    - [ ] FashionVictimParams.py
-    - [ ] FashionVictimModel.py
-    - [ ] __init__.py
 
-- [ ] ./HARK/HARK/SolvingMicroDSOPs/
-    - [ ] SetupSCFdata.py
-    - [ ] EstimationParameters.py
-    - [ ] StructEstimation.py
-    - [ ] __init__.py
+- [ ] NOTE: NEED TO RE-RUN ALL ITEMS ABOVE UNDER PY2 and PY3 to see if change required for HARK.core will affect anything!
 
-- [ ] ./HARK/Documentation/conf.py
+
+- [x] ./HARK/HARK/FashionVictim/
+    - [x] FashionVictimParams.py
+    - [x] FashionVictimModel.py
+    - [x] __init__.py
+
+- [x] ./HARK/HARK/SolvingMicroDSOPs/
+    - [x] SetupSCFdata.py
+    - [x] EstimationParameters.py
+    - [x] StructEstimation.py
+    - [x] __init__.py
 
 - [ ] ./HARK/HARK/cstwMPC/
-    - [ ] cstwMPCold.py
     - [ ] cstwMPC.py
-    - [ ] SetupParamsCSTWold.py
     - [ ] MakeCSTWfigs.py
     - [ ] SetupParamsCSTW.py
     - [ ] MakeCSTWfigsForSlides.py
     - [ ] __init__.py
+    - [ ] cstwMPCold.py
+    - [ ] SetupParamsCSTWold.py
 
 - [ ] ./HARK/HARK/cAndCwithStickyE/
     - [ ] StickyEmodel.py
@@ -91,6 +101,7 @@ Here are all python files from newest version of HARK. I will basically go throu
     - [ ] Comparison_UnitTests.py
     - [ ] TractableBufferStockModel_UnitTests.py
 
+- [ ] ./HARK/Documentation/conf.py
 
 
 

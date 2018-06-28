@@ -7,18 +7,1012 @@ Need to confirm with Matt if any of these require integer division.
 
 NOTE that I have not included integer division in any of these explicitly. I have added from __future__ import division to all of these, however, and we will need to go remove that from any of the file below that require explicit integer division. 
 
+Nate Steps:
+
+1. [ ] Record all these files during process
+2. [ ] Manually review all instances of "old_div" and see if any should be "flagged" as likely requiring integer division
+3. [ ] send list to Matt W. and get "skim" reaction.
+
+
 
 Summary list of files here:
+---------------------------
 
-- [ ] ./HARK/parallel.py
-- [ ] interpolation.py
-- [ ] ./HARK/ConsumptionSaving/ConsIndShockModel.py
+- [ ] ./HARK/FashionVictim/FashionVictimModel.py
+- [ ] ./HARK/ConsumptionSaving/Demos/Chinese_Growth.py
+- [ ] ./HARK/ConsumptionSaving/Demos/MPC_credit_vs_MPC_income.py
+- [ ] ./HARK/ConsumptionSaving/Demos/Fagereng_demo.py
+- [ ] ./HARK/ConsumptionSaving/ConsMedModel.py
+- [ ] ./HARK/ConsumptionSaving/ConsPrefShockModel.py
+- [ ] ./HARK/ConsumptionSaving/RepAgentModel.py
+- [ ] ./HARK/ConsumptionSaving/ConsGenIncProcessModel.py
+- [ ] ./HARK/ConsumptionSaving/ConsRepAgentModel.py
+- [ ] ./HARK/ConsumptionSaving/ConsMarkovModel.py
+- [ ] ./HARK/ConsumptionSaving/TractableBufferStockModel.py
 - [ ] ./HARK/ConsumptionSaving/ConsAggShockModel.py
+- [ ] ./HARK/ConsumptionSaving/ConsIndShockModel.py
+- [ ] interpolation.py
+- [ ] ./HARK/parallel.py
+
 
 ...and details for each file below:
 
 Detailed File Notes from Futurize
 =================================
+
+
+--- ./HARK/FashionVictim/FashionVictimModel.py	(original)
++++ ./HARK/FashionVictim/FashionVictimModel.py	(refactored)
+@@ -4,13 +4,20 @@
+ based on the proportion of the population with the same style (as well as direct
+ preferences each style), and pay switching costs if they change.
+ '''
+-
++from __future__ import division
++from __future__ import print_function
++from __future__ import absolute_import
++
++from builtins import str
++from builtins import range
++from past.utils import old_div
++from builtins import object
+ from HARK import AgentType, Solution, NullFunc
+ from HARK.interpolation import LinearInterp
+ from HARK.utilities import approxUniform, plotFuncs
+ import numpy as np
+ import scipy.stats as stats
+-import FashionVictimParams as Params
++from . import FashionVictimParams as Params
+ from copy import copy
+ 
+ class FashionSolution(Solution):
+@@ -85,7 +92,7 @@
+         self.distance_criteria = ['pNextSlope','pNextWidth','pNextIntercept']
+ 
+ 
+-class FashionMarketInfo():
++class FashionMarketInfo(object):
+     '''
+     A class for representing the current distribution of styles in the population.
+     '''
+@@ -331,19 +338,19 @@
+     Vboth_P = np.vstack((V_P2J,V_P2P))
+     Vbest_P = np.max(Vboth_P,axis=0)
+     Vnorm_P = Vboth_P - np.tile(np.reshape(Vbest_P,(1,pGrid.size)),(2,1))
+-    ExpVnorm_P = np.exp(Vnorm_P/pref_shock_mag)
++    ExpVnorm_P = np.exp(old_div(Vnorm_P,pref_shock_mag))
+     SumExpVnorm_P = np.sum(ExpVnorm_P,axis=0)
+     V_P = np.log(SumExpVnorm_P)*pref_shock_mag + Vbest_P
+-    switch_P = ExpVnorm_P[0,:]/SumExpVnorm_P
++    switch_P = old_div(ExpVnorm_P[0,:],SumExpVnorm_P)
+ 
+     # Calculate the beginning-of-period expected value of each p-state when jock
+     Vboth_J = np.vstack((V_J2J,V_J2P))
+     Vbest_J = np.max(Vboth_J,axis=0)
+     Vnorm_J = Vboth_J - np.tile(np.reshape(Vbest_J,(1,pGrid.size)),(2,1))
+-    ExpVnorm_J = np.exp(Vnorm_J/pref_shock_mag)
++    ExpVnorm_J = np.exp(old_div(Vnorm_J,pref_shock_mag))
+     SumExpVnorm_J = np.sum(ExpVnorm_J,axis=0)
+     V_J = np.log(SumExpVnorm_J)*pref_shock_mag + Vbest_J
+-    switch_J = ExpVnorm_J[1,:]/SumExpVnorm_J
++    switch_J = old_div(ExpVnorm_J[1,:],SumExpVnorm_J)
+ 
+     # Make value and policy functions for each style
+     VfuncPunkNow = LinearInterp(pGrid,V_P)
+
+
+
+--- ./HARK/ConsumptionSaving/Demos/Chinese_Growth.py	(original)
++++ ./HARK/ConsumptionSaving/Demos/Chinese_Growth.py	(refactored)
+@@ -33,10 +33,14 @@
+ HARK's MarkovConsumerType will be a very convient way to run this experiment.  So we need to
+ prepare the parameters to create that ConsumerType, and then create it.
+ """
++from __future__ import division
+ 
+ ### First bring in default parameter values from cstwPMC.  We will change these as necessary.
+ 
+ # Now, bring in what we need from the cstwMPC parameters
++from builtins import str
++from builtins import range
++from past.utils import old_div
+ import HARK.cstwMPC.SetupParamsCSTW as cstwParams
+ 
+ # Initialize the cstwMPC parameters
+@@ -49,7 +53,7 @@
+ # For a Markov model, we need a Markov transition array.  Create that array.
+ # Remember, for this simple example, we just have a low-growth state, and a high-growth state
+ StateCount                      = 2 #number of Markov states
+-ProbGrowthEnds                  = (1./160.) #probability agents assign to the high-growth state ending
++ProbGrowthEnds                  = (old_div(1.,160.)) #probability agents assign to the high-growth state ending
+ MrkvArray                       = np.array([[1.,0.],[ProbGrowthEnds,1.-ProbGrowthEnds]]) #Markov array
+ init_China_parameters['MrkvArray'] = [MrkvArray] #assign the Markov array as a parameter
+ 
+@@ -245,7 +249,7 @@
+ 
+     # After looping through all the ConsumerTypes, calculate and return the path of the national
+     # saving rate
+-    NatlSavingRate = (NatlIncome - NatlCons)/NatlIncome
++    NatlSavingRate = old_div((NatlIncome - NatlCons),NatlIncome)
+ 
+     return NatlSavingRate
+
+
+
+
+--- ./HARK/ConsumptionSaving/Demos/MPC_credit_vs_MPC_income.py	(original)
++++ ./HARK/ConsumptionSaving/Demos/MPC_credit_vs_MPC_income.py	(refactored)
+@@ -20,10 +20,13 @@
+ """
+ The first step is to create the ConsumerType we want to solve the model for.
+ """
++from __future__ import division
++from __future__ import print_function
+ 
+ ## Import the HARK ConsumerType we want
+ ## Here, we bring in an agent making a consumption/savings decision every period, subject
+ ## to transitory and permanent income shocks.
++from past.utils import old_div
+ from HARK.ConsumptionSaving.ConsIndShockModel import IndShockConsumerType
+ 
+ ## Import the default parameter values
+@@ -159,15 +162,15 @@
+     income_change = credit_change
+ 
+     # Now, calculate the approximate MPC out of income
+-    return (BaselineExample.solution[0].cFunc(x + income_change) -
+-            BaselineExample.solution[0].cFunc(x)) / income_change
++    return old_div((BaselineExample.solution[0].cFunc(x + income_change) -
++            BaselineExample.solution[0].cFunc(x)), income_change)
+ 
+ 
+ def FirstDiffMPC_Credit(x):
+     # Approximate the MPC out of credit by plotting how much more of the increased credit the agent
+     # with higher credit spends
+-    return (XtraCreditExample.solution[0].cFunc(x) -
+-            BaselineExample.solution[0].cFunc(x)) / credit_change
++    return old_div((XtraCreditExample.solution[0].cFunc(x) -
++            BaselineExample.solution[0].cFunc(x)), credit_change)
+
+
+
+
+
+
+--- ./HARK/ConsumptionSaving/Demos/Fagereng_demo.py	(original)
++++ ./HARK/ConsumptionSaving/Demos/Fagereng_demo.py	(refactored)
+@@ -32,7 +32,12 @@
+               from a transitory shock *could* exceed 1.  Option is included here
+               because this target tends to push the estimate around a bit.
+ '''
++from __future__ import division
++from __future__ import print_function
+ 
++from builtins import str
++from builtins import range
++from past.utils import old_div
+ import numpy as np
+ from copy import deepcopy
+ 
+@@ -62,7 +67,7 @@
+ # Make an initialization dictionary on an annual basis
+ base_params = deepcopy(init_infinite)
+ base_params['LivPrb'] = [0.975]
+-base_params['Rfree'] = 1.04/base_params['LivPrb'][0]
++base_params['Rfree'] = old_div(1.04,base_params['LivPrb'][0])
+ base_params['PermShkStd'] = [0.1]
+ base_params['TranShkStd'] = [0.1]
+ base_params['T_age'] = T_kill # Kill off agents if they manage to achieve T_kill working years
+@@ -129,12 +134,12 @@
+         MPC_this_type = np.zeros((ThisType.AgentCount,4))
+         for k in range(4): # Get MPC for all agents of this type
+             Llvl = lottery_size[k]
+-            Lnrm = Llvl/ThisType.pLvlNow
++            Lnrm = old_div(Llvl,ThisType.pLvlNow)
+             if do_secant:
+-                SplurgeNrm = Splurge/ThisType.pLvlNow
++                SplurgeNrm = old_div(Splurge,ThisType.pLvlNow)
+                 mAdj = ThisType.mNrmNow + Lnrm - SplurgeNrm
+                 cAdj = ThisType.cFunc[0](mAdj) + SplurgeNrm
+-                MPC_this_type[:,k] = (cAdj - c_base)/Lnrm
++                MPC_this_type[:,k] = old_div((cAdj - c_base),Lnrm)
+             else:
+                 mAdj = ThisType.mNrmNow + Lnrm
+                 MPC_this_type[:,k] = cAdj = ThisType.cFunc[0].derivative(mAdj)
+@@ -160,7 +165,7 @@
+     if verbose:
+         print(simulated_MPC_means)
+     else:
+-        print (center, spread, distance)
++        print((center, spread, distance))
+     return distance
+ 
+ 
+
+
+--- ./HARK/ConsumptionSaving/ConsMedModel.py	(original)
++++ ./HARK/ConsumptionSaving/ConsMedModel.py	(refactored)
+@@ -1,7 +1,13 @@
+ '''
+ Consumption-saving models that also include medical spending.
+ '''
+-
++from __future__ import division
++from __future__ import print_function
++from __future__ import absolute_import
++
++from builtins import str
++from builtins import range
++from past.utils import old_div
+ import numpy as np
+ from scipy.optimize import brentq
+ from HARK import HARKobject
+@@ -9,11 +15,11 @@
+                            CRRAutility, CRRAutility_inv, CRRAutility_invP, CRRAutilityPP,\
+                            makeGridExpMult, NullFunc
+ from HARK.simulation import drawLognormal
+-from ConsIndShockModel import ConsumerSolution
++from .ConsIndShockModel import ConsumerSolution
+ from HARK.interpolation import BilinearInterpOnInterp1D, TrilinearInterp, BilinearInterp, CubicInterp,\
+                                LinearInterp, LowerEnvelope3D, UpperEnvelope, LinearInterpOnInterp1D,\
+                                VariableLowerBoundFunc3D
+-from ConsGenIncProcessModel import ConsGenIncProcessSolver, PersistentShockConsumerType,\
++from .ConsGenIncProcessModel import ConsGenIncProcessSolver, PersistentShockConsumerType,\
+                                      ValueFunc2D, MargValueFunc2D, MargMargValueFunc2D, \
+                                      VariableLowerBoundFunc2D
+ from copy import deepcopy
+@@ -79,23 +85,23 @@
+                 elif MedShk == 0: # All consumption when MedShk = 0
+                     cLvl = xLvl
+                 else:
+-                    optMedZeroFunc = lambda c : (MedShk/MedPrice)**(-1.0/CRRAcon)*\
+-                                     ((xLvl-c)/MedPrice)**(CRRAmed/CRRAcon) - c
++                    optMedZeroFunc = lambda c : (old_div(MedShk,MedPrice))**(old_div(-1.0,CRRAcon))*\
++                                     (old_div((xLvl-c),MedPrice))**(old_div(CRRAmed,CRRAcon)) - c
+                     cLvl = brentq(optMedZeroFunc,0.0,xLvl) # Find solution to FOC
+                 cLvlGrid[i,j] = cLvl
+ 
+         # Construct the consumption function and medical care function
+         if xLvlCubicBool:
+             if MedShkCubicBool:
+-                raise NotImplementedError(), 'Bicubic interpolation not yet implemented'
++                raise NotImplementedError()('Bicubic interpolation not yet implemented')
+             else:
+                 xLvlGrid_tiled   = np.tile(np.reshape(xLvlGrid,(xLvlGrid.size,1)),
+                                            (1,MedShkGrid.size))
+                 MedShkGrid_tiled = np.tile(np.reshape(MedShkGrid,(1,MedShkGrid.size)),
+                                            (xLvlGrid.size,1))
+-                dfdx = (CRRAmed/(CRRAcon*MedPrice))*(MedShkGrid_tiled/MedPrice)**(-1.0/CRRAcon)*\
+-                       ((xLvlGrid_tiled - cLvlGrid)/MedPrice)**(CRRAmed/CRRAcon - 1.0)
+-                dcdx = dfdx/(dfdx + 1.0)
++                dfdx = (old_div(CRRAmed,(CRRAcon*MedPrice)))*(old_div(MedShkGrid_tiled,MedPrice))**(old_div(-1.0,CRRAcon))*\
++                       (old_div((xLvlGrid_tiled - cLvlGrid),MedPrice))**(old_div(CRRAmed,CRRAcon) - 1.0)
++                dcdx = old_div(dfdx,(dfdx + 1.0))
+                 dcdx[0,:] = dcdx[1,:] # approximation; function goes crazy otherwise
+                 dcdx[:,0] = 1.0 # no Med when MedShk=0, so all x is c
+                 cFromxFunc_by_MedShk = []
+@@ -129,7 +135,7 @@
+         '''
+         xLvl = self.xFunc(mLvl,pLvl,MedShk)
+         cLvl = self.cFunc(xLvl,MedShk)
+-        Med  = (xLvl-cLvl)/self.MedPrice
++        Med  = old_div((xLvl-cLvl),self.MedPrice)
+         return cLvl,Med
+ 
+     def derivativeX(self,mLvl,pLvl,MedShk):
+@@ -160,7 +166,7 @@
+         dxdm = self.xFunc.derivativeX(mLvl,pLvl,MedShk)
+         dcdx = self.cFunc.derivativeX(xLvl,MedShk)
+         dcdm = dxdm*dcdx
+-        dMeddm = (dxdm - dcdm)/self.MedPrice
++        dMeddm = old_div((dxdm - dcdm),self.MedPrice)
+         return dcdm,dMeddm
+ 
+     def derivativeY(self,mLvl,pLvl,MedShk):
+@@ -191,7 +197,7 @@
+         dxdp = self.xFunc.derivativeY(mLvl,pLvl,MedShk)
+         dcdx = self.cFunc.derivativeX(xLvl,MedShk)
+         dcdp = dxdp*dcdx
+-        dMeddp = (dxdp - dcdp)/self.MedPrice
++        dMeddp = old_div((dxdp - dcdp),self.MedPrice)
+         return dcdp,dMeddp
+ 
+     def derivativeZ(self,mLvl,pLvl,MedShk):
+@@ -222,7 +228,7 @@
+         dxdShk = self.xFunc.derivativeZ(mLvl,pLvl,MedShk)
+         dcdx = self.cFunc.derivativeX(xLvl,MedShk)
+         dcdShk = dxdShk*dcdx + self.cFunc.derivativeY(xLvl,MedShk)
+-        dMeddShk = (dxdShk - dcdShk)/self.MedPrice
++        dMeddShk = old_div((dxdShk - dcdShk),self.MedPrice)
+         return dcdShk,dMeddShk
+ 
+ 
+@@ -407,7 +413,7 @@
+             Optimal medical care for each point in (xLvl,MedShk).
+         '''
+         xLvl = self.xFunc(mLvl,pLvl,MedShk)
+-        Med  = (xLvl-self.cFunc(xLvl,MedShk))/self.MedPrice
++        Med  = old_div((xLvl-self.cFunc(xLvl,MedShk)),self.MedPrice)
+         return Med
+ 
+     def derivativeX(self,mLvl,pLvl,MedShk):
+@@ -438,7 +444,7 @@
+         dxdm = self.xFunc.derivativeX(mLvl,pLvl,MedShk)
+         dcdx = self.cFunc.derivativeX(xLvl,MedShk)
+         dcdm = dxdm*dcdx
+-        dMeddm = (dxdm - dcdm)/self.MedPrice
++        dMeddm = old_div((dxdm - dcdm),self.MedPrice)
+         return dcdm,dMeddm
+ 
+     def derivativeY(self,mLvl,pLvl,MedShk):
+@@ -464,7 +470,7 @@
+         '''
+         xLvl = self.xFunc(mLvl,pLvl,MedShk)
+         dxdp = self.xFunc.derivativeY(mLvl,pLvl,MedShk)
+-        dMeddp = (dxdp - dxdp*self.cFunc.derivativeX(xLvl,MedShk))/self.MedPrice
++        dMeddp = old_div((dxdp - dxdp*self.cFunc.derivativeX(xLvl,MedShk)),self.MedPrice)
+         return dMeddp
+ 
+     def derivativeZ(self,mLvl,pLvl,MedShk):
+@@ -492,7 +498,7 @@
+         dxdShk = self.xFunc.derivativeZ(mLvl,pLvl,MedShk)
+         dcdx = self.cFunc.derivativeX(xLvl,MedShk)
+         dcdShk = dxdShk*dcdx + self.cFunc.derivativeY(xLvl,MedShk)
+-        dMeddShk = (dxdShk - dcdShk)/self.MedPrice
++        dMeddShk = old_div((dxdShk - dcdShk),self.MedPrice)
+         return dMeddShk
+ 
+ 
+@@ -629,7 +635,7 @@
+         vP_expected = np.sum(vPgrid*PrbGrid,axis=1)
+ 
+         # Construct the marginal (marginal) value function for the terminal period
+-        vPnvrs = vP_expected**(-1.0/self.CRRA)
++        vPnvrs = vP_expected**(old_div(-1.0,self.CRRA))
+         vPnvrs[0] = 0.0
+         vPnvrsFunc = BilinearInterp(np.tile(np.reshape(vPnvrs,(vPnvrs.size,1)),
+                      (1,trivial_grid.size)),mLvlGrid,trivial_grid)
+@@ -892,7 +898,7 @@
+         # Find minimum allowable end-of-period assets at each permanent income level
+         PermIncMinNext = self.PermShkMinNext*self.pLvlNextFunc(self.pLvlGrid)
+         IncLvlMinNext  = PermIncMinNext*self.TranShkMinNext
+-        aLvlMin = (self.solution_next.mLvlMin(PermIncMinNext) - IncLvlMinNext)/self.Rfree
++        aLvlMin = old_div((self.solution_next.mLvlMin(PermIncMinNext) - IncLvlMinNext),self.Rfree)
+ 
+         # Make a function for the natural borrowing constraint by permanent income
+         BoroCnstNat = LinearInterp(np.insert(self.pLvlGrid,0,0.0),np.insert(aLvlMin,0,0.0))
+@@ -944,7 +950,7 @@
+         cLvlNow = np.tile(np.reshape(self.uPinv(EndOfPrdvP),(1,pCount,mCount)),(MedCount,1,1))
+         MedBaseNow = np.tile(np.reshape(self.uMedPinv(self.MedPrice*EndOfPrdvP),(1,pCount,mCount)),
+                              (MedCount,1,1))
+-        MedShkVals_tiled = np.tile(np.reshape(self.MedShkVals**(1.0/self.CRRAmed),(MedCount,1,1)),
++        MedShkVals_tiled = np.tile(np.reshape(self.MedShkVals**(old_div(1.0,self.CRRAmed)),(MedCount,1,1)),
+                                    (1,pCount,mCount))
+         MedLvlNow = MedShkVals_tiled*MedBaseNow
+         aLvlNow_tiled = np.tile(np.reshape(aLvlNow,(1,pCount,mCount)),(MedCount,1,1))
+@@ -1175,11 +1181,11 @@
+         EndOfPrdvPP = self.DiscFacEff*self.Rfree*self.Rfree*np.sum(self.vPPfuncNext(self.mLvlNext,\
+                       self.pLvlNext)*self.ShkPrbs_temp,axis=0)
+         EndOfPrdvPP = np.tile(np.reshape(EndOfPrdvPP,(1,pCount,EndOfPrdvPP.shape[1])),(MedCount,1,1))
+-        dcda        = EndOfPrdvPP/self.uPP(np.array(self.cLvlNow))
+-        dMedda      = EndOfPrdvPP/(self.MedShkVals_tiled*self.uMedPP(self.MedLvlNow))
++        dcda        = old_div(EndOfPrdvPP,self.uPP(np.array(self.cLvlNow)))
++        dMedda      = old_div(EndOfPrdvPP,(self.MedShkVals_tiled*self.uMedPP(self.MedLvlNow)))
+         dMedda[0,:,:] = 0.0 # dMedda goes crazy when MedShk=0
+-        MPC         = dcda/(1.0 + dcda + self.MedPrice*dMedda)
+-        MPM         = dMedda/(1.0 + dcda + self.MedPrice*dMedda)
++        MPC         = old_div(dcda,(1.0 + dcda + self.MedPrice*dMedda))
++        MPM         = old_div(dMedda,(1.0 + dcda + self.MedPrice*dMedda))
+ 
+         # Convert to marginal propensity to spend
+         MPX = MPC + self.MedPrice*MPM
+@@ -1356,7 +1362,7 @@
+ ###############################################################################
+ 
+ if __name__ == '__main__':
+-    import ConsumerParameters as Params
++    from . import ConsumerParameters as Params
+     from HARK.utilities import CRRAutility_inv
+     from time import clock
+     import matplotlib.pyplot as plt
+@@ -1407,7 +1413,7 @@
+         pLvl = MedicalExample.pLvlGrid[0][p]
+         M_temp = pLvl*M + MedicalExample.solution[0].mLvlMin(pLvl)
+         P = pLvl*np.ones_like(M)
+-        vP = MedicalExample.solution[0].vPfunc(M_temp,P)**(-1.0/MedicalExample.CRRA)
++        vP = MedicalExample.solution[0].vPfunc(M_temp,P)**(old_div(-1.0,MedicalExample.CRRA))
+         plt.plot(M_temp,vP)
+     print('Marginal value function (pseudo inverse)')
+     plt.show()
+     
+
+
+--- ./HARK/ConsumptionSaving/ConsPrefShockModel.py	(original)
++++ ./HARK/ConsumptionSaving/ConsPrefShockModel.py	(refactored)
+@@ -6,10 +6,16 @@
+ 2) A combination of (1) and ConsKinkedR, demonstrating how to construct a new model
+    by inheriting from multiple classes.
+ '''
+-
++from __future__ import division
++from __future__ import print_function
++from __future__ import absolute_import
++
++from builtins import str
++from builtins import range
++from past.utils import old_div
+ import numpy as np
+ from HARK.utilities import approxMeanOneLognormal
+-from ConsIndShockModel import IndShockConsumerType, ConsumerSolution, ConsIndShockSolver, \
++from .ConsIndShockModel import IndShockConsumerType, ConsumerSolution, ConsIndShockSolver, \
+                                    ValueFunc, MargValueFunc, KinkedRconsumerType, ConsKinkedRsolver
+ from HARK.interpolation import LinearInterpOnInterp1D, LinearInterp, CubicInterp, LowerEnvelope
+ 
+@@ -291,7 +297,7 @@
+         '''
+         c_base       = self.uPinv(EndOfPrdvP)
+         PrefShkCount = self.PrefShkVals.size
+-        PrefShk_temp = np.tile(np.reshape(self.PrefShkVals**(1.0/self.CRRA),(PrefShkCount,1)),
++        PrefShk_temp = np.tile(np.reshape(self.PrefShkVals**(old_div(1.0,self.CRRA)),(PrefShkCount,1)),
+                                (1,c_base.size))
+         self.cNrmNow = np.tile(c_base,(PrefShkCount,1))*PrefShk_temp
+         self.mNrmNow = self.cNrmNow + np.tile(aNrmNow,(PrefShkCount,1))
+@@ -326,7 +332,7 @@
+         PrefShkCount = self.PrefShkVals.size
+         cFunc_list   = []
+         for j in range(PrefShkCount):
+-            MPCmin_j         = self.MPCminNow*self.PrefShkVals[j]**(1.0/self.CRRA)
++            MPCmin_j         = self.MPCminNow*self.PrefShkVals[j]**(old_div(1.0,self.CRRA))
+             cFunc_this_shock = LowerEnvelope(LinearInterp(mNrm[j,:],cNrm[j,:],
+                                              intercept_limit=self.hNrmNow*MPCmin_j,
+                                              slope_limit=MPCmin_j),self.cFuncNowCnst)
+@@ -382,8 +388,8 @@
+         vNvrsP       = vPnow*self.uinvP(vNrmNow)
+         mNrm_temp    = np.insert(mNrm_temp,0,self.mNrmMinNow)
+         vNvrs        = np.insert(vNvrs,0,0.0)
+-        vNvrsP       = np.insert(vNvrsP,0,self.MPCmaxEff**(-self.CRRA/(1.0-self.CRRA)))
+-        MPCminNvrs   = self.MPCminNow**(-self.CRRA/(1.0-self.CRRA))
++        vNvrsP       = np.insert(vNvrsP,0,self.MPCmaxEff**(old_div(-self.CRRA,(1.0-self.CRRA))))
++        MPCminNvrs   = self.MPCminNow**(old_div(-self.CRRA,(1.0-self.CRRA)))
+         vNvrsFuncNow = CubicInterp(mNrm_temp,vNvrs,vNvrsP,MPCminNvrs*self.hNrmNow,MPCminNvrs)
+         vFuncNow     = ValueFunc(vNvrsFuncNow,self.CRRA)
+         return vFuncNow
+@@ -591,7 +597,7 @@
+ ###############################################################################
+ 
+ if __name__ == '__main__':
+-    import ConsumerParameters as Params
++    from . import ConsumerParameters as Params
+     import matplotlib.pyplot as plt
+     from HARK.utilities import plotFuncs
+     from time import clock
+     
+     
+
+--- ./HARK/ConsumptionSaving/RepAgentModel.py	(original)
++++ ./HARK/ConsumptionSaving/RepAgentModel.py	(refactored)
+@@ -4,11 +4,17 @@
+ take a heterogeneous agents approach.  In these models, all attributes are either
+ time invariant or exist on a short cycle.
+ '''
+-
++from __future__ import division
++from __future__ import print_function
++from __future__ import absolute_import
++
++from builtins import str
++from builtins import range
++from past.utils import old_div
+ import numpy as np
+ from HARK.interpolation import LinearInterp
+ from HARK.simulation import drawUniform, drawDiscrete
+-from ConsIndShockModel import IndShockConsumerType, ConsumerSolution, MargValueFunc
++from .ConsIndShockModel import IndShockConsumerType, ConsumerSolution, MargValueFunc
+ 
+ def solveConsRepAgent(solution_next,DiscFac,CRRA,IncomeDstn,CapShare,DeprFac,PermGroFac,aXtraGrid):
+     '''
+@@ -62,10 +68,10 @@
+ 
+     # Calculate next period's capital-to-permanent-labor ratio under each combination
+     # of end-of-period assets and shock realization
+-    kNrmNext = aNrm_tiled/(PermGroFac*PermShkVals_tiled)
++    kNrmNext = old_div(aNrm_tiled,(PermGroFac*PermShkVals_tiled))
+ 
+     # Calculate next period's market resources
+-    KtoLnext  = kNrmNext/TranShkVals_tiled
++    KtoLnext  = old_div(kNrmNext,TranShkVals_tiled)
+     RfreeNext = 1. - DeprFac + CapShare*KtoLnext**(CapShare-1.)
+     wRteNext  = (1.-CapShare)*KtoLnext**CapShare
+     mNrmNext  = RfreeNext*kNrmNext + wRteNext*TranShkVals_tiled
+@@ -75,7 +81,7 @@
+     EndOfPrdvP = DiscFac*np.sum(RfreeNext*(PermGroFac*PermShkVals_tiled)**(-CRRA)*vPnext*ShkPrbs_tiled,axis=1)
+ 
+     # Invert the first order condition to get consumption, then find endogenous gridpoints
+-    cNrmNow = EndOfPrdvP**(-1./CRRA)
++    cNrmNow = EndOfPrdvP**(old_div(-1.,CRRA))
+     mNrmNow = aNrmNow + cNrmNow
+ 
+     # Construct the consumption function and the marginal value function
+@@ -150,10 +156,10 @@
+ 
+         # Calculate next period's capital-to-permanent-labor ratio under each combination
+         # of end-of-period assets and shock realization
+-        kNrmNext = aNrm_tiled/(PermGroFac[j]*PermShkVals_tiled)
++        kNrmNext = old_div(aNrm_tiled,(PermGroFac[j]*PermShkVals_tiled))
+ 
+         # Calculate next period's market resources
+-        KtoLnext  = kNrmNext/TranShkVals_tiled
++        KtoLnext  = old_div(kNrmNext,TranShkVals_tiled)
+         RfreeNext = 1. - DeprFac + CapShare*KtoLnext**(CapShare-1.)
+         wRteNext  = (1.-CapShare)*KtoLnext**CapShare
+         mNrmNext  = RfreeNext*kNrmNext + wRteNext*TranShkVals_tiled
+@@ -170,7 +176,7 @@
+     vPfuncNow_list = []
+     for i in range(StateCount):
+         # Invert the first order condition to get consumption, then find endogenous gridpoints
+-        cNrmNow = EndOfPrdvP[i,:]**(-1./CRRA)
++        cNrmNow = EndOfPrdvP[i,:]**(old_div(-1.,CRRA))
+         mNrmNow = aNrmNow + cNrmNow
+ 
+         # Construct the consumption function and the marginal value function
+@@ -225,7 +231,7 @@
+ 
+         # Calculate new states: normalized market resources and permanent income level
+         self.pLvlNow = pLvlPrev*self.PermShkNow # Updated permanent income level
+-        self.kNrmNow = aNrmPrev/self.PermShkNow
++        self.kNrmNow = old_div(aNrmPrev,self.PermShkNow)
+         self.yNrmNow = self.kNrmNow**self.CapShare*self.TranShkNow**(1.-self.CapShare)
+         self.Rfree = 1. + self.CapShare*self.kNrmNow**(self.CapShare-1.)*self.TranShkNow**(1.-self.CapShare) - self.DeprFac
+         self.wRte  = (1.-self.CapShare)*self.kNrmNow**self.CapShare*self.TranShkNow**(-self.CapShare)
+@@ -328,7 +334,7 @@
+     from copy import deepcopy
+     from time import clock
+     from HARK.utilities import plotFuncs
+-    import ConsumerParameters as Params
++    from . import ConsumerParameters as Params
+ 
+     # Make a quick example dictionary
+     RA_params = deepcopy(Params.init_idiosyncratic_shocks)
+     
+
+
+
+--- ./HARK/ConsumptionSaving/ConsGenIncProcessModel.py	(original)
++++ ./HARK/ConsumptionSaving/ConsGenIncProcessModel.py	(refactored)
+@@ -4,7 +4,13 @@
+ ConsIndShockModel by explicitly tracking persistent income as a state variable,
+ and allows (log) persistent income to follow an AR1 process rather than random walk.
+ '''
+-
++from __future__ import division
++from __future__ import print_function
++from __future__ import absolute_import
++
++from builtins import str
++from builtins import range
++from past.utils import old_div
+ from copy import deepcopy
+ import numpy as np
+ from HARK import HARKobject
+@@ -14,7 +20,7 @@
+                            CRRAutility_invP, CRRAutility_inv, CRRAutilityP_invP,\
+                            getPercentiles
+ from HARK.simulation import drawLognormal, drawDiscrete, drawUniform
+-from ConsIndShockModel import ConsIndShockSetup, ConsumerSolution, IndShockConsumerType
++from .ConsIndShockModel import ConsIndShockSetup, ConsumerSolution, IndShockConsumerType
+ 
+ utility       = CRRAutility
+ utilityP      = CRRAutilityP
+@@ -419,7 +425,7 @@
+         pLvlNext_temp = np.tile(np.reshape(self.pLvlNextFunc(self.pLvlGrid),(pLvlCount,1)),(1,ShkCount))*PermShkVals_temp
+ 
+         # Find the natural borrowing constraint for each persistent income level
+-        aLvlMin_candidates = (self.mLvlMinNext(pLvlNext_temp) - TranShkVals_temp*pLvlNext_temp)/self.Rfree
++        aLvlMin_candidates = old_div((self.mLvlMinNext(pLvlNext_temp) - TranShkVals_temp*pLvlNext_temp),self.Rfree)
+         aLvlMinNow = np.max(aLvlMin_candidates,axis=1)
+         self.BoroCnstNat = LinearInterp(np.insert(self.pLvlGrid,0,0.0),np.insert(aLvlMinNow,0,0.0))
+ 
+@@ -662,7 +668,7 @@
+         vNvrsP       = np.concatenate((np.reshape(vNvrsP[0,:],(1,vNvrsP.shape[1])),vNvrsP),axis=0)
+ 
+         # Add data at the lower bound of p
+-        MPCminNvrs   = self.MPCminNow**(-self.CRRA/(1.0-self.CRRA))
++        MPCminNvrs   = self.MPCminNow**(old_div(-self.CRRA,(1.0-self.CRRA)))
+         m_temp = np.reshape(mLvl_temp[:,0],(mSize+1,1))
+         mLvl_temp    = np.concatenate((m_temp,mLvl_temp),axis=1)
+         vNvrs        = np.concatenate((MPCminNvrs*m_temp,vNvrs),axis=1)
+@@ -766,8 +772,8 @@
+         '''
+         # Calculate the MPC at each gridpoint
+         EndOfPrdvPP = self.DiscFacEff*self.Rfree*self.Rfree*np.sum(self.vPPfuncNext(self.mLvlNext,self.pLvlNext)*self.ShkPrbs_temp,axis=0)
+-        dcda        = EndOfPrdvPP/self.uPP(np.array(cLvl[1:,1:]))
+-        MPC         = dcda/(dcda+1.)
++        dcda        = old_div(EndOfPrdvPP,self.uPP(np.array(cLvl[1:,1:])))
++        MPC         = old_div(dcda,(dcda+1.))
+         MPC         = np.concatenate((np.reshape(MPC[:,0],(MPC.shape[0],1)),MPC),axis=1) # Stick an extra MPC value at bottom; MPCmax doesn't work
+         MPC         = np.concatenate((self.MPCminNow*np.ones((1,self.aXtraGrid.size+1)),MPC),axis=0)
+ 
+@@ -1273,7 +1279,7 @@
+ ###############################################################################
+ 
+ if __name__ == '__main__':
+-    import ConsumerParameters as Params
++    from . import ConsumerParameters as Params
+     from HARK.utilities import plotFuncs
+     from time import clock
+     import matplotlib.pyplot as plt
+@@ -1323,7 +1329,7 @@
+     for p in pLvlGrid:
+         M_temp = mNrmGrid*p + ExplicitExample.solution[0].mLvlMin(p)
+         C = ExplicitExample.solution[0].cFunc(M_temp,p*np.ones_like(M_temp))
+-        plt.plot(M_temp/p,C/p)
++        plt.plot(old_div(M_temp,p),old_div(C,p))
+     plt.xlim(0.,20.)
+     plt.xlabel('Normalized market resources mNrm')
+     plt.ylabel('Normalized consumption cNrm')
+     
+     
+
+--- ./HARK/ConsumptionSaving/ConsRepAgentModel.py	(original)
++++ ./HARK/ConsumptionSaving/ConsRepAgentModel.py	(refactored)
+@@ -4,11 +4,17 @@
+ take a heterogeneous agents approach.  In RA models, all attributes are either
+ time invariant or exist on a short cycle; models must be infinite horizon.
+ '''
+-
++from __future__ import division
++from __future__ import print_function
++from __future__ import absolute_import
++
++from builtins import str
++from builtins import range
++from past.utils import old_div
+ import numpy as np
+ from HARK.interpolation import LinearInterp
+ from HARK.simulation import drawUniform, drawDiscrete
+-from ConsIndShockModel import IndShockConsumerType, ConsumerSolution, MargValueFunc
++from .ConsIndShockModel import IndShockConsumerType, ConsumerSolution, MargValueFunc
+ 
+ def solveConsRepAgent(solution_next,DiscFac,CRRA,IncomeDstn,CapShare,DeprFac,PermGroFac,aXtraGrid):
+     '''
+@@ -62,10 +68,10 @@
+ 
+     # Calculate next period's capital-to-permanent-labor ratio under each combination
+     # of end-of-period assets and shock realization
+-    kNrmNext = aNrm_tiled/(PermGroFac*PermShkVals_tiled)
++    kNrmNext = old_div(aNrm_tiled,(PermGroFac*PermShkVals_tiled))
+ 
+     # Calculate next period's market resources
+-    KtoLnext  = kNrmNext/TranShkVals_tiled
++    KtoLnext  = old_div(kNrmNext,TranShkVals_tiled)
+     RfreeNext = 1. - DeprFac + CapShare*KtoLnext**(CapShare-1.)
+     wRteNext  = (1.-CapShare)*KtoLnext**CapShare
+     mNrmNext  = RfreeNext*kNrmNext + wRteNext*TranShkVals_tiled
+@@ -75,7 +81,7 @@
+     EndOfPrdvP = DiscFac*np.sum(RfreeNext*(PermGroFac*PermShkVals_tiled)**(-CRRA)*vPnext*ShkPrbs_tiled,axis=1)
+ 
+     # Invert the first order condition to get consumption, then find endogenous gridpoints
+-    cNrmNow = EndOfPrdvP**(-1./CRRA)
++    cNrmNow = EndOfPrdvP**(old_div(-1.,CRRA))
+     mNrmNow = aNrmNow + cNrmNow
+ 
+     # Construct the consumption function and the marginal value function
+@@ -150,10 +156,10 @@
+ 
+         # Calculate next period's capital-to-permanent-labor ratio under each combination
+         # of end-of-period assets and shock realization
+-        kNrmNext = aNrm_tiled/(PermGroFac[j]*PermShkVals_tiled)
++        kNrmNext = old_div(aNrm_tiled,(PermGroFac[j]*PermShkVals_tiled))
+ 
+         # Calculate next period's market resources
+-        KtoLnext  = kNrmNext/TranShkVals_tiled
++        KtoLnext  = old_div(kNrmNext,TranShkVals_tiled)
+         RfreeNext = 1. - DeprFac + CapShare*KtoLnext**(CapShare-1.)
+         wRteNext  = (1.-CapShare)*KtoLnext**CapShare
+         mNrmNext  = RfreeNext*kNrmNext + wRteNext*TranShkVals_tiled
+@@ -170,7 +176,7 @@
+     vPfuncNow_list = []
+     for i in range(StateCount):
+         # Invert the first order condition to get consumption, then find endogenous gridpoints
+-        cNrmNow = EndOfPrdvP[i,:]**(-1./CRRA)
++        cNrmNow = EndOfPrdvP[i,:]**(old_div(-1.,CRRA))
+         mNrmNow = aNrmNow + cNrmNow
+ 
+         # Construct the consumption function and the marginal value function
+@@ -225,7 +231,7 @@
+ 
+         # Calculate new states: normalized market resources and permanent income level
+         self.pLvlNow = pLvlPrev*self.PermShkNow # Same as in IndShockConsType
+-        self.kNrmNow = aNrmPrev/self.PermShkNow
++        self.kNrmNow = old_div(aNrmPrev,self.PermShkNow)
+         self.yNrmNow = self.kNrmNow**self.CapShare*self.TranShkNow**(1.-self.CapShare)
+         self.Rfree = 1. + self.CapShare*self.kNrmNow**(self.CapShare-1.)*self.TranShkNow**(1.-self.CapShare) - self.DeprFac
+         self.wRte  = (1.-self.CapShare)*self.kNrmNow**self.CapShare*self.TranShkNow**(-self.CapShare)
+@@ -328,7 +334,7 @@
+     from copy import deepcopy
+     from time import clock
+     from HARK.utilities import plotFuncs
+-    import ConsumerParameters as Params
++    from . import ConsumerParameters as Params
+ 
+     # Make a quick example dictionary
+     RA_params = deepcopy(Params.init_idiosyncratic_shocks)
+
+
+
+
+--- ./HARK/ConsumptionSaving/ConsMarkovModel.py	(original)
++++ ./HARK/ConsumptionSaving/ConsMarkovModel.py	(refactored)
+@@ -4,11 +4,16 @@
+ include a Markov state; the interest factor, permanent growth factor, and income
+ distribution can vary with the discrete state.
+ '''
+-
++from __future__ import division
++from __future__ import print_function
++from __future__ import absolute_import
++
++from builtins import range
++from past.utils import old_div
+ from copy import deepcopy
+ import numpy as np
+-from ConsIndShockModel import ConsIndShockSolver, ValueFunc, MargValueFunc, ConsumerSolution, IndShockConsumerType
+-from ConsAggShockModel import AggShockConsumerType
++from .ConsIndShockModel import ConsIndShockSolver, ValueFunc, MargValueFunc, ConsumerSolution, IndShockConsumerType
++from .ConsAggShockModel import AggShockConsumerType
+ from HARK.utilities import combineIndepDstns, warnings  # Because of "patch" to warnings modules
+ from HARK import Market, HARKobject
+ from HARK.simulation import drawDiscrete, drawUniform
+@@ -405,22 +410,22 @@
+                             (1,self.StateCount)),(self.StateCount,1))
+         temp_array        = self.MrkvArray*WorstIncPrb_array
+         WorstIncPrbNow    = np.sum(temp_array,axis=1) # Probability of getting the "worst" income shock and transition from each current state
+-        ExMPCmaxNext      = (np.dot(temp_array,self.Rfree_list**(1.0-self.CRRA)*
+-                            self.solution_next.MPCmax**(-self.CRRA))/WorstIncPrbNow)**\
+-                            (-1.0/self.CRRA)
++        ExMPCmaxNext      = (old_div(np.dot(temp_array,self.Rfree_list**(1.0-self.CRRA)*
++                            self.solution_next.MPCmax**(-self.CRRA)),WorstIncPrbNow))**\
++                            (old_div(-1.0,self.CRRA))
+         DiscFacEff_temp   = self.DiscFac*self.LivPrb
+-        self.MPCmaxNow    = 1.0/(1.0 + ((DiscFacEff_temp*WorstIncPrbNow)**
+-                            (1.0/self.CRRA))/ExMPCmaxNext)
++        self.MPCmaxNow    = old_div(1.0,(1.0 + old_div(((DiscFacEff_temp*WorstIncPrbNow)**
++                            (old_div(1.0,self.CRRA))),ExMPCmaxNext)))
+         self.MPCmaxEff    = self.MPCmaxNow
+         self.MPCmaxEff[self.BoroCnstNat_list < self.mNrmMin_list] = 1.0
+         # State-conditional PDV of human wealth
+         hNrmPlusIncNext   = self.ExIncNextAll + self.solution_next.hNrm
+-        self.hNrmNow      = np.dot(self.MrkvArray,(self.PermGroFac_list/self.Rfree_list)*
++        self.hNrmNow      = np.dot(self.MrkvArray,(old_div(self.PermGroFac_list,self.Rfree_list))*
+                             hNrmPlusIncNext)
+         # Lower bound on MPC as m gets arbitrarily large
+         temp              = (DiscFacEff_temp*np.dot(self.MrkvArray,self.solution_next.MPCmin**
+-                            (-self.CRRA)*self.Rfree_list**(1.0-self.CRRA)))**(1.0/self.CRRA)
+-        self.MPCminNow    = 1.0/(1.0 + temp)
++                            (-self.CRRA)*self.Rfree_list**(1.0-self.CRRA)))**(old_div(1.0,self.CRRA))
++        self.MPCminNow    = old_div(1.0,(1.0 + temp))
+ 
+     def makeSolution(self,cNrm,mNrm):
+         '''
+@@ -451,8 +456,8 @@
+         solution = ConsumerSolution() # An empty solution to which we'll add state-conditional solutions
+         # Calculate the MPC at each market resource gridpoint in each state (if desired)
+         if self.CubicBool:
+-            dcda          = self.EndOfPrdvPP/self.uPP(np.array(self.cNrmNow))
+-            MPC           = dcda/(dcda+1.0)
++            dcda          = old_div(self.EndOfPrdvPP,self.uPP(np.array(self.cNrmNow)))
++            MPC           = old_div(dcda,(dcda+1.0))
+             self.MPC_temp = np.hstack((np.reshape(self.MPCmaxNow,(self.StateCount,1)),MPC))
+             interpfunc    = self.makeCubiccFunc
+         else:
+@@ -578,8 +583,8 @@
+             vNvrsP       = vPnow*self.uinvP(vNrmNow)
+             mNrm_temp    = np.insert(mGrid,0,mNrmMin) # add the lower bound
+             vNvrs        = np.insert(vNvrs,0,0.0)
+-            vNvrsP       = np.insert(vNvrsP,0,self.MPCmaxEff[i]**(-self.CRRA/(1.0-self.CRRA)))
+-            MPCminNvrs   = self.MPCminNow[i]**(-self.CRRA/(1.0-self.CRRA))
++            vNvrsP       = np.insert(vNvrsP,0,self.MPCmaxEff[i]**(old_div(-self.CRRA,(1.0-self.CRRA))))
++            MPCminNvrs   = self.MPCminNow[i]**(old_div(-self.CRRA,(1.0-self.CRRA)))
+             vNvrsFunc_i  = CubicInterp(mNrm_temp,vNvrs,vNvrsP,MPCminNvrs*self.hNrmNow[i],MPCminNvrs)
+ 
+             # "Recurve" the decurved value function and add it to the list
+@@ -829,7 +834,7 @@
+         if self.global_markov:
+             base_draws = np.ones(self.AgentCount)*drawUniform(1,seed=self.RNG.randint(0,2**31-1))
+         else:
+-            base_draws = self.RNG.permutation(np.arange(self.AgentCount,dtype=float)/self.AgentCount + 1.0/(2*self.AgentCount))
++            base_draws = self.RNG.permutation(old_div(np.arange(self.AgentCount,dtype=float),self.AgentCount) + old_div(1.0,(2*self.AgentCount)))
+         newborn = self.t_age == 0 # Don't change Markov state for those who were just born (unless global_markov)
+         MrkvPrev = self.MrkvNow
+         MrkvNow = np.zeros(self.AgentCount,dtype=int)
+@@ -987,7 +992,7 @@
+         this_mergedIncomeDstn2 = combineIndepDstns([this_IncomeDstn[0],this_IncomeDstn[2]],TranShkAggDstn)
+         this_mergedIncomeDstn[2] = this_mergedIncomeDstn[2]*this_mergedIncomeDstn2[1] #multiply idiosyncratic and aggregate transitive shocks together
+         merged_IncomeDstn.append(this_mergedIncomeDstn)
+-    Rfree_eff = Rfree/LivPrb[0] #To account for the division of assets of those who die
++    Rfree_eff = old_div(Rfree,LivPrb[0]) #To account for the division of assets of those who die
+     solution_now = solveConsMarkov(solution_next,merged_IncomeDstn,LivPrb,DiscFac,CRRA,Rfree_eff,PermGroFac,MrkvArray,BoroCnstArt,aXtraGrid,vFuncBool,CubicBool)
+     return solution_now
+ 
+@@ -1021,7 +1026,7 @@
+         '''
+         self.initializeSim()
+         self.aLvlNow = self.aInit*np.ones(self.AgentCount) # Start simulation near SS
+-        self.aNrmNow = self.aLvlNow/self.pLvlNow
++        self.aNrmNow = old_div(self.aLvlNow,self.pLvlNow)
+ 
+     def simBirth(self,which_agents):
+         '''
+@@ -1063,7 +1068,7 @@
+         who_lives = np.logical_not(which_agents)
+         wealth_living = np.sum(self.aLvlNow[who_lives])
+         wealth_dead = np.sum(self.aLvlNow[which_agents])
+-        Ractuarial = 1.0 + wealth_dead/wealth_living
++        Ractuarial = 1.0 + old_div(wealth_dead,wealth_living)
+         self.aNrmNow[who_lives] = self.aNrmNow[who_lives]*Ractuarial
+         self.aLvlNow[who_lives] = self.aLvlNow[who_lives]*Ractuarial
+         return which_agents
+@@ -1308,7 +1313,7 @@
+ 
+ if __name__ == '__main__':
+ 
+-    import ConsumerParameters as Params
++    from . import ConsumerParameters as Params
+     from HARK.utilities import plotFuncs
+     from time import clock
+     from copy import copy
+@@ -1322,10 +1327,10 @@
+     urate_bad = 0.12         # Unemployment rate when economy is in bad state
+     bust_prob = 0.01         # Probability of economy switching from good to bad
+     recession_length = 20    # Averange length of bad state
+-    p_reemploy =1.0/unemp_length
++    p_reemploy =old_div(1.0,unemp_length)
+     p_unemploy_good = p_reemploy*urate_good/(1-urate_good)
+     p_unemploy_bad = p_reemploy*urate_bad/(1-urate_bad)
+-    boom_prob = 1.0/recession_length
++    boom_prob = old_div(1.0,recession_length)
+     MrkvArray = np.array([[(1-p_unemploy_good)*(1-bust_prob),p_unemploy_good*(1-bust_prob),
+                            (1-p_unemploy_good)*bust_prob,p_unemploy_good*bust_prob],
+                           [p_reemploy*(1-bust_prob),(1-p_reemploy)*(1-bust_prob),
+@@ -1384,7 +1389,7 @@
+     ImmunityT   = 6     # Number of periods of immunity
+ 
+     StateCount = ImmunityT+1   # Total number of Markov states
+-    IncomeDstnReg = [np.array([1-UnempPrb,UnempPrb]), np.array([1.0,1.0]), np.array([1.0/(1.0-UnempPrb),0.0])] # Ordinary income distribution
++    IncomeDstnReg = [np.array([1-UnempPrb,UnempPrb]), np.array([1.0,1.0]), np.array([old_div(1.0,(1.0-UnempPrb)),0.0])] # Ordinary income distribution
+     IncomeDstnImm = [np.array([1.0]), np.array([1.0]), np.array([1.0])] # Income distribution when unemployed
+     IncomeDstn = [IncomeDstnReg] + ImmunityT*[IncomeDstnImm] # Income distribution for each Markov state, in a list
+ 
+@@ -1426,7 +1431,7 @@
+     IncomeDstn = StateCount*[IncomeDstnReg] # Same simple income distribution in each state
+ 
+     # Make the state transition array for this type: Persistence probability of remaining in the same state, equiprobable otherwise
+-    MrkvArray = Persistence*np.eye(StateCount) + (1.0/StateCount)*(1.0-Persistence)*np.ones((StateCount,StateCount))
++    MrkvArray = Persistence*np.eye(StateCount) + (old_div(1.0,StateCount))*(1.0-Persistence)*np.ones((StateCount,StateCount))
+ 
+     init_serial_growth = copy(Params.init_idiosyncratic_shocks)
+     init_serial_growth['MrkvArray'] = [MrkvArray]
+     
+     
+
+--- ./HARK/ConsumptionSaving/TractableBufferStockModel.py	(original)
++++ ./HARK/ConsumptionSaving/TractableBufferStockModel.py	(refactored)
+@@ -18,8 +18,13 @@
+ Despite the non-standard solution method, the iterative process can be embedded
+ in the HARK framework, as shown below.
+ '''
++from __future__ import division
++from __future__ import print_function
++from __future__ import absolute_import
+ # Import the HARK library.  The assumption is that this code is in a folder
+ # contained in the HARK folder.
++from builtins import str
++from past.utils import old_div
+ import numpy as np
+ 
+ from HARK import AgentType, NullFunc, Solution
+@@ -124,11 +129,11 @@
+         Marginal propensity to consume this period.
+     '''
+     uPP = lambda x : utilityPP(x,gam=CRRA)
+-    cNow = PermGroFacCmp*(DiscFac*Rfree)**(-1.0/CRRA)*cNext*(1 + UnempPrb*((cNext/(PFMPC*(mNext-1.0)))**CRRA-1.0))**(-1.0/CRRA)
+-    mNow = (PermGroFacCmp/Rfree)*(mNext - 1.0) + cNow
++    cNow = PermGroFacCmp*(DiscFac*Rfree)**(old_div(-1.0,CRRA))*cNext*(1 + UnempPrb*((old_div(cNext,(PFMPC*(mNext-1.0))))**CRRA-1.0))**(old_div(-1.0,CRRA))
++    mNow = (old_div(PermGroFacCmp,Rfree))*(mNext - 1.0) + cNow
+     cUNext = PFMPC*(mNow-cNow)*Rnrm
+-    natural = Beth*Rnrm*(1.0/uPP(cNow))*((1.0-UnempPrb)*uPP(cNext)*MPCnext + UnempPrb*uPP(cUNext)*PFMPC)
+-    MPCnow = natural / (natural + 1)
++    natural = Beth*Rnrm*(old_div(1.0,uPP(cNow)))*((1.0-UnempPrb)*uPP(cNext)*MPCnext + UnempPrb*uPP(cUNext)*PFMPC)
++    MPCnow = old_div(natural, (natural + 1))
+     return mNow, cNow, MPCnow
+ 
+ 
+@@ -263,24 +268,24 @@
+         uPPPP = lambda x : utilityPPPP(x,gam=self.CRRA)
+ 
+         # Define some useful constants from model primitives
+-        self.PermGroFacCmp = self.PermGroFac/(1.0-self.UnempPrb) #"uncertainty compensated" wage growth factor
+-        self.Rnrm = self.Rfree/self.PermGroFacCmp # net interest factor (Rfree normalized by wage growth)
+-        self.PFMPC= 1.0-(self.Rfree**(-1.0))*(self.Rfree*self.DiscFac)**(1.0/self.CRRA) # MPC for a perfect forsight consumer
++        self.PermGroFacCmp = old_div(self.PermGroFac,(1.0-self.UnempPrb)) #"uncertainty compensated" wage growth factor
++        self.Rnrm = old_div(self.Rfree,self.PermGroFacCmp) # net interest factor (Rfree normalized by wage growth)
++        self.PFMPC= 1.0-(self.Rfree**(-1.0))*(self.Rfree*self.DiscFac)**(old_div(1.0,self.CRRA)) # MPC for a perfect forsight consumer
+         self.Beth = self.Rnrm*self.DiscFac*self.PermGroFacCmp**(1.0-self.CRRA)
+ 
+         # Verify that this consumer is impatient
+-        PatFacGrowth = (self.Rfree*self.DiscFac)**(1.0/self.CRRA)/self.PermGroFacCmp
+-        PatFacReturn = (self.Rfree*self.DiscFac)**(1.0/self.CRRA)/self.Rfree
++        PatFacGrowth = old_div((self.Rfree*self.DiscFac)**(old_div(1.0,self.CRRA)),self.PermGroFacCmp)
++        PatFacReturn = old_div((self.Rfree*self.DiscFac)**(old_div(1.0,self.CRRA)),self.Rfree)
+         if PatFacReturn >= 1.0:
+             raise Exception("Employed consumer not return impatient, cannot solve!")
+         if PatFacGrowth >= 1.0:
+             raise Exception("Employed consumer not growth impatient, cannot solve!")
+ 
+         # Find target money and consumption
+-        Pi = (1+(PatFacGrowth**(-self.CRRA)-1.0)/self.UnempPrb)**(1/self.CRRA)
+-        self.h = (1.0/(1.0-self.PermGroFac/self.Rfree))
++        Pi = (1+old_div((PatFacGrowth**(-self.CRRA)-1.0),self.UnempPrb))**(old_div(1,self.CRRA))
++        self.h = (old_div(1.0,(1.0-old_div(self.PermGroFac,self.Rfree))))
+         zeta = self.Rnrm*self.PFMPC*Pi
+-        self.mTarg = 1.0+(self.Rfree/(self.PermGroFacCmp+zeta*self.PermGroFacCmp-self.Rfree))
++        self.mTarg = 1.0+(old_div(self.Rfree,(self.PermGroFacCmp+zeta*self.PermGroFacCmp-self.Rfree)))
+         self.cTarg = (1.0-self.Rnrm**(-1.0))*self.mTarg+self.Rnrm**(-1.0)
+         mTargU = (self.mTarg - self.cTarg)*self.Rnrm
+         cTargU = mTargU*self.PFMPC
+@@ -295,15 +300,15 @@
+         self.MMMPCtarg = newton(mmmpcTargFixedPointFunc,0)
+ 
+         # Find the MPC at m=0
+-        f_temp = lambda k : self.Beth*self.Rnrm*self.UnempPrb*(self.PFMPC*self.Rnrm*((1.0-k)/k))**(-self.CRRA-1.0)*self.PFMPC
+-        mpcAtZeroFixedPointFunc = lambda k : k - f_temp(k)/(1 + f_temp(k))
++        f_temp = lambda k : self.Beth*self.Rnrm*self.UnempPrb*(self.PFMPC*self.Rnrm*(old_div((1.0-k),k)))**(-self.CRRA-1.0)*self.PFMPC
++        mpcAtZeroFixedPointFunc = lambda k : k - old_div(f_temp(k),(1 + f_temp(k)))
+         #self.MPCmax = newton(mpcAtZeroFixedPointFunc,0.5)
+         self.MPCmax = brentq(mpcAtZeroFixedPointFunc,self.PFMPC,0.99,xtol=0.00000001,rtol=0.00000001)
+ 
+         # Make the initial list of Euler points: target and perturbation to either side
+         mNrm_list = [self.mTarg-self.SSperturbance, self.mTarg, self.mTarg+self.SSperturbance]
+-        c_perturb_lo = self.cTarg - self.SSperturbance*self.MPCtarg + 0.5*self.SSperturbance**2.0*self.MMPCtarg - (1.0/6.0)*self.SSperturbance**3.0*self.MMMPCtarg
+-        c_perturb_hi = self.cTarg + self.SSperturbance*self.MPCtarg + 0.5*self.SSperturbance**2.0*self.MMPCtarg + (1.0/6.0)*self.SSperturbance**3.0*self.MMMPCtarg
++        c_perturb_lo = self.cTarg - self.SSperturbance*self.MPCtarg + 0.5*self.SSperturbance**2.0*self.MMPCtarg - (old_div(1.0,6.0))*self.SSperturbance**3.0*self.MMMPCtarg
++        c_perturb_hi = self.cTarg + self.SSperturbance*self.MPCtarg + 0.5*self.SSperturbance**2.0*self.MMPCtarg + (old_div(1.0,6.0))*self.SSperturbance**3.0*self.MMMPCtarg
+         cNrm_list = [c_perturb_lo, self.cTarg, c_perturb_hi]
+         MPC_perturb_lo = self.MPCtarg - self.SSperturbance*self.MMPCtarg + 0.5*self.SSperturbance**2.0*self.MMMPCtarg
+         MPC_perturb_hi = self.MPCtarg + self.SSperturbance*self.MMPCtarg + 0.5*self.SSperturbance**2.0*self.MMMPCtarg
+@@ -318,8 +323,8 @@
+         self.solution_terminal = solution_terminal
+ 
+         # Make two linear steady state functions
+-        self.cSSfunc = lambda m : m*((self.Rnrm*self.PFMPC*Pi)/(1.0+self.Rnrm*self.PFMPC*Pi))
+-        self.mSSfunc = lambda m : (self.PermGroFacCmp/self.Rfree)+(1.0-self.PermGroFacCmp/self.Rfree)*m
++        self.cSSfunc = lambda m : m*(old_div((self.Rnrm*self.PFMPC*Pi),(1.0+self.Rnrm*self.PFMPC*Pi)))
++        self.mSSfunc = lambda m : (old_div(self.PermGroFacCmp,self.Rfree))+(1.0-old_div(self.PermGroFacCmp,self.Rfree))*m
+ 
+     def postSolve(self):
+         '''
+@@ -466,7 +471,7 @@
+     # contained in the HARK folder.  Also import the ConsumptionSavingModel
+     import numpy as np                   # numeric Python
+     from HARK.utilities import plotFuncs  # basic plotting tools
+-    from ConsMarkovModel import MarkovConsumerType # An alternative, much longer way to solve the TBS model
++    from .ConsMarkovModel import MarkovConsumerType # An alternative, much longer way to solve the TBS model
+     from time import clock               # timing utility
+ 
+     do_simulation = True
+@@ -511,7 +516,7 @@
+     MrkvArray = np.array([[1.0-base_primitives['UnempPrb'],base_primitives['UnempPrb']],[0.0,1.0]]) # Define the two state, absorbing unemployment Markov array
+     init_consumer_objects = {"CRRA":base_primitives['CRRA'],
+                             "Rfree":np.array(2*[base_primitives['Rfree']]), # Interest factor (same in both states)
+-                            "PermGroFac":[np.array(2*[base_primitives['PermGroFac']/(1.0-base_primitives['UnempPrb'])])], # Unemployment-compensated permanent growth factor
++                            "PermGroFac":[np.array(2*[old_div(base_primitives['PermGroFac'],(1.0-base_primitives['UnempPrb']))])], # Unemployment-compensated permanent growth factor
+                             "BoroCnstArt":None,   # Artificial borrowing constraint
+                             "PermShkStd":[0.0],   # Permanent shock standard deviation
+                             "PermShkCount":1,     # Number of shocks in discrete permanent shock distribution
+                             
+                             
+
+
 
 --- ./HARK/ConsumptionSaving/ConsAggShockModel.py	(original)
 +++ ./HARK/ConsumptionSaving/ConsAggShockModel.py	(refactored)
