@@ -3,21 +3,80 @@ Places Where Futurize Suggested old_div
 
 This is a list of the files, as well as the specific line-by-line suggestions, of where futurize suggested we use "old_div" to preserve the default integer-style division of Py2.7.x
 
-Need to confirm with Matt if any of these require integer division. 
+Importantly, "old_div" doesn't work under my standard Anaconda install, because (according to Google) I need to do an extra installation step. I think that is highly not desirable for HARK -- we shouldn't ask users to manually install a special package that that HARK is forced to use the old-style Py2 division in all of the files listed in the "Summary list" section below. 
 
-NOTE that I have not included integer division in any of these explicitly. I have added from __future__ import division to all of these, however, and we will need to go remove that from any of the file below that require explicit integer division. 
+Instead I have recorded (in an appropriate section below) every instance in which futurize recommended using old_div in these files. I saved both a summary list of these files, and in the last section of the document, all output from futurize with the suggested "old_div" replacements. 
 
-Nate Steps:
+I then *manually* added "from __future__ import division" to every file for which futurize recommended using old_div. I then searched for common ways that integers are created and named in our files and checked every instance of the following items: "size", "count", "len(", and ".shape". After that I spot-checked a number of additional random instances of suggested "old_div" usage to help learn if there were any systemtic ways in which we relied upon old-style Py2 implicit integer division, which I did not find aside from the items identified in the next section.
 
-1. [ ] Record all these files during process
-2. [ ] Manually review all instances of "old_div" and see if any should be "flagged" as likely requiring integer division
-3. [ ] send list to Matt W. and get "skim" reaction.
+Finally, because Python 3 is very strict about using floats for the things that integers are supposed to be used for -- particularly indexing lists or other array-likes, any reliance on implicit Python 2 integer division can be identified and addressed in a cross-compatible way. In particular, I use the "//" explicit integer division when it is clear that this is needed. I've outlined where I did this in a section below.
 
 
 
-Summary list of files here:
----------------------------
+Files in Which I Exlicitly Included Py2+Py3 Integer Division
+------------------------------------------------------------
 
+The double-slash integer division operator should explicitly do what the original py2 implicit integer division does, and // works in both Py2 and Py3. However I'd like other eyes on this to confirm.
+
+
+
+
+- For  ./HARK/HARK/cstwMPC/cstwMPC.py  -- the following integer division needs to be confirmed as correct: 
+    - This line:
+        replication_factor = len(self.agents)/param_count
+    - replaced with this line:
+        replication_factor = len(self.agents) // param_count
+    
+- For ./HARK/HARK/cAndCwithStickyE/StickyE_NO_MARKOV.py -- the following integer division needs to be confirmed as correct: 
+    - This line:
+        interval_count = (total_periods-ignore_periods) / interval_size # Number of intervals in the macro regressions
+    - replaced with this line:
+        interval_count = (total_periods-ignore_periods) // interval_size # Number of intervals in the macro regressions
+
+- For ./HARK/HARK/cAndCwithStickyE/StickyE_MAIN.py -- the following integer division needs to be confirmed as correct: 
+    - This line:
+        interval_count = (total_periods-ignore_periods)/interval_size # Number of intervals in the macro regressions
+    - replaced with this line:
+        interval_count = (total_periods-ignore_periods) // interval_size # Number of intervals in the macro regressions
+
+
+- For ./HARK/cAndCwithStickyE/StickyEtools.py -- the following integer division needs to be confirmed as correct: 
+    - This line:
+        N = DeltaLogC.size/interval_size
+    - replaced with this line:
+        N = DeltaLogC.size // interval_size
+
+
+- For ./HARK/cAndCwithStickyE/StickyEparams.py -- the following integer division needs to be confirmed as correct: 
+    - These lines:        
+        'AgentCount': AgentCount/TypeCount, # Spread agents evenly among types
+        ...
+        init_SOE_mrkv_market['MrkvNow_init'] = StateCount/2
+        ...
+        init_RA_mrkv_consumer['MrkvNow'] = [StateCount/2]
+    - replaced with these lines, respectively:
+        'AgentCount': AgentCount // TypeCount, # Spread agents evenly among types
+        ...
+        init_SOE_mrkv_market['MrkvNow_init'] = StateCount // 2
+        ...
+        init_RA_mrkv_consumer['MrkvNow'] = [StateCount // 2]
+
+
+Summary list of all files for which futurize suggested "old_div"...
+-------------------------------------------------------------------
+
+...and I manually added "from __future__ import division" to enforce float division unless explicitly using "//" for integer division.
+
+Note that this list includes all files listed in the "Explicitly include //" section above, even if those changes addressed all instances of "old_div."
+
+
+- [ ] ./HARK/cAndCwithStickyE/StickyEparams.py
+- [ ] ./HARK/cAndCwithStickyE/StickyE_MAIN.py
+- [ ] ./HARK/cAndCwithStickyE/StickyE_NO_MARKOV.py
+- [ ] ./HARK/cAndCwithStickyE/StickyEmodel.py
+- [ ] ./HARK/cstwMPC/MakeCSTWfigsForSlides.py
+- [ ] ./HARK/cstwMPC/SetupParamsCSTW.py
+- [ ] ./HARK/cstwMPC/cstwMPC.py
 - [ ] ./HARK/FashionVictim/FashionVictimModel.py
 - [ ] ./HARK/ConsumptionSaving/Demos/Chinese_Growth.py
 - [ ] ./HARK/ConsumptionSaving/Demos/MPC_credit_vs_MPC_income.py
@@ -39,6 +98,618 @@ Summary list of files here:
 
 Detailed File Notes from Futurize
 =================================
+
+
+--- ./HARK/cAndCwithStickyE/StickyEparams.py	(original)
++++ ./HARK/cAndCwithStickyE/StickyEparams.py	(refactored)
+@@ -12,7 +12,10 @@
+ For the first four models (heterogeneous agents), it defines dictionaries for
+ the Market instance as well as the consumers themselves.  All parameters are quarterly.
+ '''
+-
++from __future__ import division
++
++from builtins import range
++from past.utils import old_div
+ import numpy as np
+ from copy import copy
+ from HARK.utilities import approxUniform
+@@ -59,14 +62,14 @@
+ 
+ # Calculate parameters based on the primitive parameters
+ DeprFac = 1. - DeprFacAnn**0.25                  # Quarterly depreciation rate
+-KSS = KtYratioSS = KYratioSS**(1./(1.-CapShare)) # Steady state Capital to labor productivity
++KSS = KtYratioSS = KYratioSS**(old_div(1.,(1.-CapShare))) # Steady state Capital to labor productivity
+ wRteSS = (1.-CapShare)*KSS**CapShare             # Steady state wage rate
+ rFreeSS = CapShare*KSS**(CapShare-1.)            # Steady state interest rate
+ RfreeSS = 1. - DeprFac + rFreeSS                 # Steady state return factor
+ LivPrb = 1. - DiePrb                             # Quarterly survival probability
+ DiscFacDSGE = RfreeSS**(-1)                      # Discount factor, HA-DSGE and RA models
+ TranShkVar = TranShkVarAnn*4.                    # Variance of idiosyncratic transitory shocks
+-PermShkVar = PermShkVarAnn/4.                    # Variance of idiosyncratic permanent shocks
++PermShkVar = old_div(PermShkVarAnn,4.)                    # Variance of idiosyncratic permanent shocks
+ #TempDstn = approxMeanOneLognormal(N=7,sigma=np.sqrt(PermShkVar))
+ #DiscFacSOE = 0.99*LivPrb/(RfreeSS*np.dot(TempDstn[0],TempDstn[1]**(-CRRA))) # Discount factor, SOE model
+ 
+@@ -110,7 +113,7 @@
+ PolyMrkvArray[0,0] += 0.5*(1.0 - Persistence)
+ PolyMrkvArray[StateCount-1,StateCount-1] += 0.5*(1.0 - Persistence)
+ PolyMrkvArray *= 1.0 - RegimeChangePrb
+-PolyMrkvArray += RegimeChangePrb/StateCount
++PolyMrkvArray += old_div(RegimeChangePrb,StateCount)
+ 
+ # Define the set of aggregate permanent growth factors that can occur (Markov specifications only)
+ PermGroFacSet = np.exp(np.linspace(np.log(PermGroFacMin),np.log(PermGroFacMax),num=StateCount))
+@@ -126,7 +129,7 @@
+                       'DiscFac': DiscFacMeanSOE,
+                       'LivPrb': [LivPrb],
+                       'PermGroFac': [1.0],
+-                      'AgentCount': AgentCount/TypeCount, # Spread agents evenly among types
++                      'AgentCount': old_div(AgentCount,TypeCount), # Spread agents evenly among types
+                       'aXtraMin': 0.00001,
+                       'aXtraMax': 40.0,
+                       'aXtraNestFac': 3,
+@@ -180,7 +183,7 @@
+ init_SOE_mrkv_market['PermShkAggStd'] = StateCount*[init_SOE_market['PermShkAggStd']]
+ init_SOE_mrkv_market['TranShkAggStd'] = StateCount*[init_SOE_market['TranShkAggStd']]
+ init_SOE_mrkv_market['PermGroFacAgg'] = PermGroFacSet
+-init_SOE_mrkv_market['MrkvNow_init'] = StateCount/2
++init_SOE_mrkv_market['MrkvNow_init'] = old_div(StateCount,2)
+ init_SOE_mrkv_market['loops_max'] = 1
+ 
+ ###############################################################################
+@@ -259,5 +262,5 @@
+ # Define parameters for the Markov representative agent model
+ init_RA_mrkv_consumer = copy(init_RA_consumer)
+ init_RA_mrkv_consumer['MrkvArray'] = PolyMrkvArray
+-init_RA_mrkv_consumer['MrkvNow'] = [StateCount/2]
++init_RA_mrkv_consumer['MrkvNow'] = [old_div(StateCount,2)]
+ init_RA_mrkv_consumer['PermGroFac'] = [PermGroFacSet]
+
+
+--- ./HARK/cAndCwithStickyE/StickyEtools.py	(original)
++++ ./HARK/cAndCwithStickyE/StickyEtools.py	(refactored)
+@@ -1,7 +1,12 @@
+ """
+ This module holds some data tools used in the cAndCwithStickyE project.
+ """
+-
++from __future__ import division
++from __future__ import absolute_import
++
++from builtins import str
++from builtins import range
++from past.utils import old_div
+ import os
+ import csv
+ import numpy as np
+@@ -13,7 +18,7 @@
+ import subprocess
+ from HARK.utilities import CRRAutility
+ from HARK.interpolation import LinearInterp
+-from StickyEparams import results_dir, tables_dir, figures_dir, UpdatePrb, PermShkAggVar
++from .StickyEparams import results_dir, tables_dir, figures_dir, UpdatePrb, PermShkAggVar
+ UpdatePrbBase = UpdatePrb
+ PermShkAggVarBase = PermShkAggVar
+ 
+@@ -84,11 +89,11 @@
+         # PermShkAggHist needs to be shifted one period forward
+         PlvlAgg_hist = np.cumprod(np.concatenate(([1.0],Economy.PermShkAggHist[:-1]),axis=0))
+         AlvlAgg_hist = np.mean(aLvlAll_hist,axis=1) # Level of aggregate assets
+-        AnrmAgg_hist = AlvlAgg_hist/PlvlAgg_hist # Normalized level of aggregate assets
++        AnrmAgg_hist = old_div(AlvlAgg_hist,PlvlAgg_hist) # Normalized level of aggregate assets
+         ClvlAgg_hist = np.mean(cLvlAll_hist,axis=1) # Level of aggregate consumption
+-        CnrmAgg_hist = ClvlAgg_hist/PlvlAgg_hist # Normalized level of aggregate consumption
++        CnrmAgg_hist = old_div(ClvlAgg_hist,PlvlAgg_hist) # Normalized level of aggregate consumption
+         YlvlAgg_hist = np.mean(yLvlAll_hist,axis=1) # Level of aggregate income
+-        YnrmAgg_hist = YlvlAgg_hist/PlvlAgg_hist # Normalized level of aggregate income
++        YnrmAgg_hist = old_div(YlvlAgg_hist,PlvlAgg_hist) # Normalized level of aggregate income
+ 
+         if calc_micro_stats: # Only calculate stats if requested.  This is a memory hog with many simulated periods
+             micro_stat_periods = int((Economy.agents[0].T_sim-ignore_periods)*0.1)
+@@ -114,17 +119,17 @@
+             if ~hasattr(Economy,'Rfree'): # If this is a markov DSGE specification...
+                 # Find the expected interest rate - approximate by assuming growth = expected growth
+                 ExpectedGrowth_hist = Economy.PermGroFacAgg[Mrkv_hist]
+-                ExpectedKLRatio_hist = AnrmAgg_hist/ExpectedGrowth_hist
++                ExpectedKLRatio_hist = old_div(AnrmAgg_hist,ExpectedGrowth_hist)
+                 ExpectedR_hist = Economy.Rfunc(ExpectedKLRatio_hist)
+ 
+     else: # If this is a representative agent specification...
+         PlvlAgg_hist = Economy.pLvlTrue_hist.flatten()
+         ClvlAgg_hist = Economy.cLvlNow_hist.flatten()
+-        CnrmAgg_hist = ClvlAgg_hist/PlvlAgg_hist.flatten()
++        CnrmAgg_hist = old_div(ClvlAgg_hist,PlvlAgg_hist.flatten())
+         YnrmAgg_hist = Economy.yNrmTrue_hist.flatten()
+         YlvlAgg_hist = YnrmAgg_hist*PlvlAgg_hist.flatten()
+         AlvlAgg_hist = Economy.aLvlNow_hist.flatten()
+-        AnrmAgg_hist = AlvlAgg_hist/PlvlAgg_hist.flatten()
++        AnrmAgg_hist = old_div(AlvlAgg_hist,PlvlAgg_hist.flatten())
+         BigTheta_hist = Economy.TranShkNow_hist.flatten()
+         if hasattr(Economy,'MrkvNow'):
+             Mrkv_hist = Economy.MrkvNow_hist
+@@ -256,7 +261,7 @@
+             R[i] = float(all_data[j][11])
+ 
+     # Determine how many subsample intervals to run (and initialize array of coefficients)
+-    N = DeltaLogC.size/interval_size
++    N = old_div(DeltaLogC.size,interval_size)
+     CoeffsArray = np.zeros((N,7)) # Order: DeltaLogC_OLS, DeltaLogC_IV, DeltaLogY_IV, A_OLS, DeltaLogC_HR, DeltaLogY_HR, A_HR
+     StdErrArray = np.zeros((N,7)) # Same order as above
+     RsqArray = np.zeros((N,5))
+@@ -351,7 +356,7 @@
+         InstrRsqVec[n] = res._results.rsquared_adj
+ 
+     # Count the number of times we reach significance in each variable
+-    t_stat_array = CoeffsArray/StdErrArray
++    t_stat_array = old_div(CoeffsArray,StdErrArray)
+     C_successes_95 = np.sum(t_stat_array[:,4] > 1.96)
+     Y_successes_95 = np.sum(t_stat_array[:,5] > 1.96)
+ 
+@@ -486,7 +491,7 @@
+             span = t1-t0
+             j = MrkvHist[t0]
+             # Calculate discounted flow of utility for this agent and store it
+-            cVec = cLvlHist[t0:t1,i]/PlvlHist[t0]
++            cVec = old_div(cLvlHist[t0:t1,i],PlvlHist[t0])
+             uVec = u(cVec)
+             v = np.dot(DiscVec[:span],uVec)
+             vArray[j,n[j]] = v
+@@ -555,7 +560,7 @@
+     else:
+         sig_symb = '*'
+     def sigFunc(coeff,stderr):
+-        z_stat = np.abs(coeff/stderr)
++        z_stat = np.abs(old_div(coeff,stderr))
+         cuts = np.array([1.645,1.96,2.576])
+         N = np.sum(z_stat > cuts)
+         if N > 0:
+@@ -806,8 +811,8 @@
+     vBirth_DSGE_S = np.genfromtxt(results_dir + four_in_files[3] + 'BirthValue.csv', delimiter=',')
+ 
+     # Calculate the cost of stickiness in the SOE and DSGE models
+-    StickyCost_SOE = np.mean(1. - (vBirth_SOE_S/vBirth_SOE_F)**(1./(1.-CRRA)))
+-    StickyCost_DSGE = np.mean(1. - (vBirth_DSGE_S/vBirth_DSGE_F)**(1./(1.-CRRA)))
++    StickyCost_SOE = np.mean(1. - (old_div(vBirth_SOE_S,vBirth_SOE_F))**(old_div(1.,(1.-CRRA))))
++    StickyCost_DSGE = np.mean(1. - (old_div(vBirth_DSGE_S,vBirth_DSGE_F))**(old_div(1.,(1.-CRRA))))
+ 
+     paper_top = "\\begin{minipage}{\\textwidth}\n"
+     paper_top += "    \\begin{table}  \n"
+@@ -905,10 +910,10 @@
+     c_matrix = deepcopy(agent.cLvlNow_hist[(ignore_periods+1):ignore_periods+num_periods+1,0:AgentCount])
+     y_matrix = deepcopy(agent.yLvlNow_hist[(ignore_periods+1):ignore_periods+num_periods+1,0:AgentCount])
+     total_trans_shk_matrix = deepcopy(agent.TranShkNow_hist[(ignore_periods+1):ignore_periods+num_periods+1,0:AgentCount])
+-    trans_shk_matrix = total_trans_shk_matrix/(np.array(agg_trans_shk_matrix)*np.array(wRte_matrix))[:,None]
++    trans_shk_matrix = old_div(total_trans_shk_matrix,(np.array(agg_trans_shk_matrix)*np.array(wRte_matrix))[:,None])
+     a_matrix = deepcopy(agent.aLvlNow_hist[(ignore_periods+1):ignore_periods+num_periods+1,0:AgentCount])
+     pLvlTrue_matrix = deepcopy(agent.pLvlTrue_hist[(ignore_periods+1):ignore_periods+num_periods+1,0:AgentCount])
+-    a_matrix_nrm = a_matrix/pLvlTrue_matrix
++    a_matrix_nrm = old_div(a_matrix,pLvlTrue_matrix)
+     age_matrix = deepcopy(agent.t_age_hist[(ignore_periods+1):ignore_periods+num_periods+1,0:AgentCount])
+ 
+     # Put nan's in so that we do not regress over periods where agents die
+@@ -1097,8 +1102,8 @@
+     plt.close()
+ 
+     # Plot uCost vs 1/Pi
+-    plt.plot(1./UpdatePrbVec,uCostVec*10000,color='#1f77b4')
+-    plt.plot([1./UpdatePrbBase,1./UpdatePrbBase],[0.,f(UpdatePrbBase)],'--k') # Add dashed line at Pi=0.25
++    plt.plot(old_div(1.,UpdatePrbVec),uCostVec*10000,color='#1f77b4')
++    plt.plot([old_div(1.,UpdatePrbBase),old_div(1.,UpdatePrbBase)],[0.,f(UpdatePrbBase)],'--k') # Add dashed line at Pi=0.25
+     plt.xlim([1.0,16.0])
+     plt.ylim([0.0,35.0])
+     plt.xlabel('Expected periods between information updates $\Pi^{-1}$')
+@@ -1161,10 +1166,10 @@
+ 
+     # Plot birth value vs 1/UpdatePrb
+     f = LinearInterp(UpdatePrbVec,vVec)
+-    vBot = f(1./16)
++    vBot = f(old_div(1.,16))
+     vTop = np.max(vVec)
+-    plt.plot(1./UpdatePrbVec,vVec,color='#1f77b4')
+-    plt.plot([1./UpdatePrbBase,1./UpdatePrbBase],[vBot,f(UpdatePrbBase)],'--k')
++    plt.plot(old_div(1.,UpdatePrbVec),vVec,color='#1f77b4')
++    plt.plot([old_div(1.,UpdatePrbBase),old_div(1.,UpdatePrbBase)],[vBot,f(UpdatePrbBase)],'--k')
+     plt.xlim([1.0,16.0])
+     plt.ylim(vBot,vTop)
+     plt.xlabel('Expected periods between information updates $\Pi^{-1}$')
+
+
+
+--- ./HARK/cAndCwithStickyE/StickyE_MAIN.py	(original)
++++ ./HARK/cAndCwithStickyE/StickyE_MAIN.py	(refactored)
+@@ -5,18 +5,24 @@
+ file in the results directory.  TeX code for tables in the paper are saved in
+ the tables directory.  See StickyEparams for calibrated model parameters.
+ '''
+-
++from __future__ import division
++from __future__ import print_function
++from __future__ import absolute_import
++
++from builtins import str
++from builtins import range
++from past.utils import old_div
+ import os
+ import numpy as np
+ import csv
+ from time import clock
+ from copy import deepcopy
+-from StickyEmodel import StickyEmarkovConsumerType, StickyEmarkovRepAgent, StickyCobbDouglasMarkovEconomy
++from .StickyEmodel import StickyEmarkovConsumerType, StickyEmarkovRepAgent, StickyCobbDouglasMarkovEconomy
+ from HARK.ConsumptionSaving.ConsAggShockModel import SmallOpenMarkovEconomy
+ from HARK.utilities import plotFuncs
+ import matplotlib.pyplot as plt
+-import StickyEparams as Params
+-from StickyEtools import makeStickyEdataFile, runStickyEregressions, makeResultsTable,\
++from . import StickyEparams as Params
++from .StickyEtools import makeStickyEdataFile, runStickyEregressions, makeResultsTable,\
+                   runStickyEregressionsInStata, makeParameterTable, makeEquilibriumTable,\
+                   makeMicroRegressionTable, extractSampleMicroData, makeuCostVsPiFig, \
+                   makeValueVsAggShkVarFig, makeValueVsPiFig
+@@ -38,7 +44,7 @@
+ ignore_periods = Params.ignore_periods # Number of simulated periods to ignore as a "burn-in" phase
+ interval_size = Params.interval_size   # Number of periods in each non-overlapping subsample
+ total_periods = Params.periods_to_sim  # Total number of periods in simulation
+-interval_count = (total_periods-ignore_periods)/interval_size # Number of intervals in the macro regressions
++interval_count = old_div((total_periods-ignore_periods),interval_size) # Number of intervals in the macro regressions
+ periods_to_sim_micro = Params.periods_to_sim_micro # To save memory, micro regressions are run on a smaller sample
+ AgentCount_micro = Params.AgentCount_micro # To save memory, micro regressions are run on a smaller sample
+ my_counts = [interval_size,interval_count]
+@@ -141,7 +147,7 @@
+                     StickySOmarkovEconomy.makeHistory()
+                     makeStickyEdataFile(StickySOmarkovEconomy,ignore_periods,description='trash',filename='TEMP',save_data=False,calc_micro_stats=True)
+                     vBirth_S = np.genfromtxt(results_dir + 'TEMPBirthValue.csv', delimiter=',')
+-                    uCost = np.mean(1. - (vBirth_S/vBirth_F)**(1./(1.-CRRA)))
++                    uCost = np.mean(1. - (old_div(vBirth_S,vBirth_F))**(old_div(1.,(1.-CRRA))))
+                     uCostVec[j] = uCost
+                     vVec[j] = np.mean(vBirth_S)
+                     print('Found that uCost=' + str(uCost) + ' for Pi=' + str(UpdatePrbVec[j]))
+
+
+--- ./HARK/cAndCwithStickyE/StickyE_NO_MARKOV.py	(original)
++++ ./HARK/cAndCwithStickyE/StickyE_NO_MARKOV.py	(refactored)
+@@ -9,16 +9,22 @@
+ file in the ./Results directory.  TeX code for tables in the paper are saved in
+ the ./Tables directory.  See StickyEparams for calibrated model parameters.
+ '''
+-
++from __future__ import division
++from __future__ import print_function
++from __future__ import absolute_import
++
++from builtins import str
++from builtins import range
++from past.utils import old_div
+ import numpy as np
+ from time import clock
+ from copy import deepcopy
+-from StickyEmodel import StickyEconsumerType, StickyErepAgent, StickyCobbDouglasEconomy
++from .StickyEmodel import StickyEconsumerType, StickyErepAgent, StickyCobbDouglasEconomy
+ from HARK.ConsumptionSaving.ConsAggShockModel import SmallOpenEconomy
+ from HARK.utilities import plotFuncs
+ import matplotlib.pyplot as plt
+-import StickyEparams as Params
+-from StickyEtools import makeStickyEdataFile, runStickyEregressions, makeResultsTable,\
++from . import StickyEparams as Params
++from .StickyEtools import makeStickyEdataFile, runStickyEregressions, makeResultsTable,\
+                   runStickyEregressionsInStata, makeParameterTable, makeEquilibriumTable,\
+                   makeMicroRegressionTable, extractSampleMicroData, makeuCostVsPiFig
+ 
+@@ -38,7 +44,7 @@
+ ignore_periods = Params.ignore_periods # Number of simulated periods to ignore as a "burn-in" phase
+ interval_size = Params.interval_size   # Number of periods in each non-overlapping subsample
+ total_periods = Params.periods_to_sim  # Total number of periods in simulation
+-interval_count = (total_periods-ignore_periods)/interval_size # Number of intervals in the macro regressions
++interval_count = old_div((total_periods-ignore_periods),interval_size) # Number of intervals in the macro regressions
+ periods_to_sim_micro = Params.periods_to_sim_micro # To save memory, micro regressions are run on a smaller sample
+ AgentCount_micro = Params.AgentCount_micro # To save memory, micro regressions are run on a smaller sample
+ my_counts = [interval_size,interval_count]
+
+
+--- ./HARK/cAndCwithStickyE/StickyEmodel.py	(original)
++++ ./HARK/cAndCwithStickyE/StickyEmodel.py	(refactored)
+@@ -16,7 +16,10 @@
+ project.  Non-Markov AgentTypes are imported by StickyE_NO_MARKOV.
+ Calibrated parameters for each type are found in StickyEparams.
+ '''
+-
++from __future__ import division
++
++from builtins import range
++from past.utils import old_div
+ import numpy as np
+ from ConsAggShockModel import AggShockConsumerType, AggShockMarkovConsumerType, CobbDouglasEconomy, CobbDouglasMarkovEconomy
+ from RepAgentModel import RepAgentConsumerType, RepAgentMarkovConsumerType
+@@ -86,7 +89,7 @@
+             Array of size AgentCount with this period's (new) misperception.
+         '''
+         pLvlErr = np.ones(self.AgentCount)
+-        pLvlErr[self.dont] = self.PermShkAggNow/self.PermGroFacAgg
++        pLvlErr[self.dont] = old_div(self.PermShkAggNow,self.PermGroFacAgg)
+         return pLvlErr
+ 
+ 
+@@ -120,7 +123,7 @@
+         self.pLvlErrNow *= pLvlErrNew # Perception error accumulation
+ 
+         # Calculate (mis)perceptions of the permanent shock
+-        PermShkPcvd = self.PermShkNow/pLvlErrNew
++        PermShkPcvd = old_div(self.PermShkNow,pLvlErrNew)
+         PermShkPcvd[self.update] *= self.pLvlErrNow[self.update] # Updaters see the true permanent shock and all missed news
+         self.pLvlErrNow[self.update] = 1.0
+         self.PermShkNow = PermShkPcvd
+@@ -152,7 +155,7 @@
+ 
+         yLvlNow = self.pLvlTrue*self.TranShkNow # This is true income level
+         mLvlTrueNow = bLvlNow + yLvlNow # This is true market resource level
+-        mNrmPcvdNow = mLvlTrueNow/self.pLvlNow # This is perceived normalized resources
++        mNrmPcvdNow = old_div(mLvlTrueNow,self.pLvlNow) # This is perceived normalized resources
+         self.mNrmNow = mNrmPcvdNow
+         self.mLvlTrueNow = mLvlTrueNow
+         self.yLvlNow = yLvlNow # Only labor income
+@@ -192,7 +195,7 @@
+         AggShockConsumerType.getPostStates(self)
+         self.cLvlNow = self.cNrmNow*self.pLvlNow # True consumption level
+         self.aLvlNow = self.mLvlTrueNow - self.cLvlNow # True asset level
+-        self.aNrmNow = self.aLvlNow/self.pLvlNow # Perceived normalized assets
++        self.aNrmNow = old_div(self.aLvlNow,self.pLvlNow) # Perceived normalized assets
+ 
+ 
+ 
+@@ -264,7 +267,7 @@
+             Array of size AgentCount with this period's (new) misperception.
+         '''
+         pLvlErr = np.ones(self.AgentCount)
+-        pLvlErr[self.dont] = self.PermShkAggNow/self.PermGroFacAgg[self.MrkvNowPcvd[self.dont]]
++        pLvlErr[self.dont] = old_div(self.PermShkAggNow,self.PermGroFacAgg[self.MrkvNowPcvd[self.dont]])
+         return pLvlErr
+ 
+ 
+@@ -318,7 +321,7 @@
+         self.pLvlNow = self.getpLvlPcvd()
+ 
+         # Calculate true values of variables
+-        self.kNrmTrue = aLvlPrev/self.pLvlTrue
++        self.kNrmTrue = old_div(aLvlPrev,self.pLvlTrue)
+         self.yNrmTrue = self.kNrmTrue**self.CapShare*self.TranShkNow**(1.-self.CapShare) - self.kNrmTrue*self.DeprFac
+         self.Rfree = 1. + self.CapShare*self.kNrmTrue**(self.CapShare-1.)*self.TranShkNow**(1.-self.CapShare) - self.DeprFac
+         self.wRte  = (1.-self.CapShare)*self.kNrmTrue**self.CapShare*self.TranShkNow**(-self.CapShare)
+@@ -326,7 +329,7 @@
+         self.mLvlTrue = self.mNrmTrue*self.pLvlTrue
+ 
+         # Calculate perception of normalized market resources
+-        self.mNrmNow = self.mLvlTrue/self.pLvlNow
++        self.mNrmNow = old_div(self.mLvlTrue,self.pLvlNow)
+ 
+ 
+     def getControls(self):
+@@ -349,7 +352,7 @@
+         '''
+         RepAgentConsumerType.getPostStates(self)
+         self.aLvlNow = self.mLvlTrue - self.cLvlNow # This is true
+-        self.aNrmNow = self.aLvlNow/self.pLvlTrue # This is true
++        self.aNrmNow = old_div(self.aLvlNow,self.pLvlTrue) # This is true
+ 
+     def getpLvlPcvd(self):
+         '''
+@@ -445,7 +448,7 @@
+ 
+         # Combine updaters and non-updaters to get average pLvl perception by Markov state
+         self.MrkvPcvd = dont_mass + update_mass # Total mass of agent in each state
+-        pLvlPcvd = (dont_mass*dont_pLvlPcvd + update_mass*update_pLvlPcvd)/self.MrkvPcvd
++        pLvlPcvd = old_div((dont_mass*dont_pLvlPcvd + update_mass*update_pLvlPcvd),self.MrkvPcvd)
+         pLvlPcvd[self.MrkvPcvd==0.] = 1.0 # Fix division by zero problem when MrkvPcvd[i]=0
+         return pLvlPcvd
+
+
+
+
+--- ./HARK/cstwMPC/MakeCSTWfigsForSlides.py	(original)
++++ ./HARK/cstwMPC/MakeCSTWfigsForSlides.py	(refactored)
+@@ -3,8 +3,14 @@
+ All Booleans at the top of SetupParamsCSTW should be set to False, as this module
+ imports cstwMPC; there's no need to actually do anything but load the model.
+ '''
++from __future__ import division
++from __future__ import print_function
++from __future__ import absolute_import
+ 
+-from cstwMPC import *
++from builtins import str
++from builtins import range
++from past.utils import old_div
++from .cstwMPC import *
+ import matplotlib.pyplot as plt
+ 
+ plot_range = (0.0,30.0)
+@@ -39,8 +45,8 @@
+     h = m[2] - m[0]
+     m_dist = np.zeros(m.shape) + np.nan
+     for j in range(m.size):
+-        x = (m_temp - m[j])/h
+-        m_dist[j] = np.sum(epaKernel(x))/(n*h)
++        x = old_div((m_temp - m[j]),h)
++        m_dist[j] = old_div(np.sum(epaKernel(x)),(n*h))
+ 
+     print('did beta= ' + str(beta))
+     return c, m_dist
+@@ -54,7 +60,7 @@
+ for b in range(17):
+     beta = 0.978 + b*0.001
+     highest = np.max(pdf_array[b,])
+-    scale = 1.5/highest
++    scale = old_div(1.5,highest)
+     scale = 4.0
+     plt.ylim(0,2.5)
+     plt.plot(m,scale*pdf_array[b,],'-c')
+
+--- ./HARK/cstwMPC/SetupParamsCSTW.py	(original)
++++ ./HARK/cstwMPC/SetupParamsCSTW.py	(refactored)
+@@ -1,6 +1,10 @@
+ '''
+ Loads parameters used in the cstwMPC estimations.
+ '''
++from __future__ import division
++from __future__ import print_function
++from builtins import range
++from past.utils import old_div
+ import numpy as np
+ import csv
+ from copy import  deepcopy
+@@ -83,17 +87,17 @@
+ TypeWeight_lifecycle = [d_pct,h_pct,c_pct]
+ 
+ # Set indiividual parameters for the infinite horizon model
+-IndL = 10.0/9.0               # Labor supply per individual (constant)
++IndL = old_div(10.0,9.0)               # Labor supply per individual (constant)
+ PermGroFac_i = [1.000**0.25]  # Permanent income growth factor (no perm growth)
+ DiscFac_i = 0.97              # Default intertemporal discount factor
+-LivPrb_i = [1.0 - 1.0/160.0]  # Survival probability
++LivPrb_i = [1.0 - old_div(1.0,160.0)]  # Survival probability
+ PermShkStd_i = [(0.01*4/11)**0.5] # Standard deviation of permanent shocks to income
+ TranShkStd_i = [(0.01*4)**0.5]    # Standard deviation of transitory shocks to income
+ 
+ # Define the paths of permanent and transitory shocks (from Sabelhaus and Song)
+ TranShkStd = (np.concatenate((np.linspace(0.1,0.12,17), 0.12*np.ones(17), np.linspace(0.12,0.075,61), np.linspace(0.074,0.007,68), np.zeros(retired_T+1)))*4)**0.5
+ TranShkStd = np.ndarray.tolist(TranShkStd)
+-PermShkStd = np.concatenate((((0.00011342*(np.linspace(24,64.75,working_T-1)-47)**2 + 0.01)/(11.0/4.0))**0.5,np.zeros(retired_T+1)))
++PermShkStd = np.concatenate(((old_div((0.00011342*(np.linspace(24,64.75,working_T-1)-47)**2 + 0.01),(old_div(11.0,4.0))))**0.5,np.zeros(retired_T+1)))
+ PermShkStd = np.ndarray.tolist(PermShkStd)
+ 
+ # Set aggregate parameters for the infinite horizon model
+@@ -214,7 +218,7 @@
+ 
+ # Make a dictionary for the infinite horizon type
+ init_infinite = {"CRRA":CRRA,
+-                "Rfree":1.01/LivPrb_i[0],
++                "Rfree":old_div(1.01,LivPrb_i[0]),
+                 "PermGroFac":PermGroFac_i,
+                 "PermGroFacAgg":1.0,
+                 "BoroCnstArt":BoroCnstArt,
+
+
+--- ./HARK/cstwMPC/cstwMPC.py	(original)
++++ ./HARK/cstwMPC/cstwMPC.py	(refactored)
+@@ -1,7 +1,13 @@
+ '''
+ A second stab / complete do-over of cstwMPC.  Steals some bits from old version.
+ '''
+-
++from __future__ import division
++from __future__ import print_function
++from __future__ import absolute_import
++
++from builtins import str
++from builtins import range
++from past.utils import old_div
+ import numpy as np
+ from copy import copy, deepcopy
+ from time import clock
+@@ -9,7 +15,7 @@
+                            getPercentiles, getLorenzShares, calcSubpopAvg, approxLognormal
+ from HARK.simulation import drawDiscrete
+ from HARK import Market
+-import SetupParamsCSTW as Params
++from . import SetupParamsCSTW as Params
+ import HARK.ConsumptionSaving.ConsIndShockModel as Model
+ from HARK.ConsumptionSaving.ConsAggShockModel import CobbDouglasEconomy, AggShockConsumerType
+ from scipy.optimize import golden, brentq
+@@ -35,11 +41,11 @@
+         self.t_cycle = copy(self.t_age)
+         if hasattr(self,'kGrid'):
+             self.aLvlNow = self.kInit*np.ones(self.AgentCount) # Start simulation near SS
+-            self.aNrmNow = self.aLvlNow/self.pLvlNow
++            self.aNrmNow = old_div(self.aLvlNow,self.pLvlNow)
+ 
+     def marketAction(self):
+         if hasattr(self,'kGrid'):
+-            self.pLvl = self.pLvlNow/np.mean(self.pLvlNow)
++            self.pLvl = old_div(self.pLvlNow,np.mean(self.pLvlNow))
+         self.simulate(1)
+ 
+     def updateIncomeProcess(self):
+@@ -55,7 +61,7 @@
+         none
+         '''
+         if self.cycles == 0:
+-            tax_rate = (self.IncUnemp*self.UnempPrb)/((1.0-self.UnempPrb)*self.IndL)
++            tax_rate = old_div((self.IncUnemp*self.UnempPrb),((1.0-self.UnempPrb)*self.IndL))
+             TranShkDstn     = deepcopy(approxMeanOneLognormal(self.TranShkCount,sigma=self.TranShkStd[0],tail_N=0))
+             TranShkDstn[0]  = np.insert(TranShkDstn[0]*(1.0-self.UnempPrb),0,self.UnempPrb)
+             TranShkDstn[1]  = np.insert(TranShkDstn[1]*(1.0-tax_rate)*self.IndL,0,self.IncUnemp)
+@@ -150,7 +156,7 @@
+         CohortWeight = self.PopGroFac**(-age)
+         CapAgg = np.sum(aLvl*CohortWeight)
+         IncAgg = np.sum(pLvl*TranShk*CohortWeight)
+-        KtoYnow = CapAgg/IncAgg
++        KtoYnow = old_div(CapAgg,IncAgg)
+         self.KtoYnow = KtoYnow
+ 
+         # Store Lorenz data if requested
+@@ -178,12 +184,12 @@
+                 TranShk = TranShk[order]
+                 age = age[order]
+                 Emp = Emp[order]
+-            aNrm = aLvl/pLvl # Normalized assets (wealth ratio)
++            aNrm = old_div(aLvl,pLvl) # Normalized assets (wealth ratio)
+             IncLvl = TranShk*pLvl # Labor income this period
+ 
+             # Calculate overall population MPC and by subpopulations
+             MPCannual = 1.0 - (1.0 - MPC)**4
+-            self.MPCall = np.sum(MPCannual*CohortWeight)/np.sum(CohortWeight)
++            self.MPCall = old_div(np.sum(MPCannual*CohortWeight),np.sum(CohortWeight))
+             employed =  Emp
+             unemployed = np.logical_not(employed)
+             if self.T_retire > 0: # Adjust for the lifecycle model, where agents might be retired instead
+@@ -192,9 +198,9 @@
+                 retired    = age >= self.T_retire
+             else:
+                 retired    = np.zeros_like(unemployed,dtype=bool)
+-            self.MPCunemployed = np.sum(MPCannual[unemployed]*CohortWeight[unemployed])/np.sum(CohortWeight[unemployed])
+-            self.MPCemployed   = np.sum(MPCannual[employed]*CohortWeight[employed])/np.sum(CohortWeight[employed])
+-            self.MPCretired    = np.sum(MPCannual[retired]*CohortWeight[retired])/np.sum(CohortWeight[retired])
++            self.MPCunemployed = old_div(np.sum(MPCannual[unemployed]*CohortWeight[unemployed]),np.sum(CohortWeight[unemployed]))
++            self.MPCemployed   = old_div(np.sum(MPCannual[employed]*CohortWeight[employed]),np.sum(CohortWeight[employed]))
++            self.MPCretired    = old_div(np.sum(MPCannual[retired]*CohortWeight[retired]),np.sum(CohortWeight[retired]))
+             self.MPCbyWealthRatio = calcSubpopAvg(MPCannual,aNrm,self.cutoffs,CohortWeight)
+             self.MPCbyIncome      = calcSubpopAvg(MPCannual,IncLvl,self.cutoffs,CohortWeight)
+ 
+@@ -205,14 +211,14 @@
+             wealth_quintiles[aLvl > quintile_cuts[1]] = 3
+             wealth_quintiles[aLvl > quintile_cuts[2]] = 4
+             wealth_quintiles[aLvl > quintile_cuts[3]] = 5
+-            MPC_cutoff = getPercentiles(MPCannual,weights=CohortWeight,percentiles=[2.0/3.0]) # Looking at consumers with MPCs in the top 1/3
++            MPC_cutoff = getPercentiles(MPCannual,weights=CohortWeight,percentiles=[old_div(2.0,3.0)]) # Looking at consumers with MPCs in the top 1/3
+             these = MPCannual > MPC_cutoff
+             in_top_third_MPC = wealth_quintiles[these]
+             temp_weights = CohortWeight[these]
+             hand_to_mouth_total = np.sum(temp_weights)
+             hand_to_mouth_pct = []
+             for q in range(1,6):
+-                hand_to_mouth_pct.append(np.sum(temp_weights[in_top_third_MPC == q])/hand_to_mouth_total)
++                hand_to_mouth_pct.append(old_div(np.sum(temp_weights[in_top_third_MPC == q]),hand_to_mouth_total))
+             self.HandToMouthPct = np.array(hand_to_mouth_pct)
+ 
+         else: # If we don't want these stats, just put empty values in history
+@@ -256,7 +262,7 @@
+ 
+         # Distribute the parameters to the various types, assigning consecutive types the same
+         # value if there are more types than values
+-        replication_factor = len(self.agents)/param_count
++        replication_factor = old_div(len(self.agents),param_count)
+         j = 0
+         b = 0
+         while j < len(self.agents):
+@@ -483,7 +489,7 @@
+     w, v = np.linalg.eig(np.transpose(MrkvArray))
+     idx = (np.abs(w-1.0)).argmin()
+     x = v[:,idx].astype(float)
+-    AgeDstn = (x/np.sum(x))
++    AgeDstn = (old_div(x,np.sum(x)))
+     return AgeDstn
+ 
+ ####################################################################################################
 
 
 --- ./HARK/FashionVictim/FashionVictimModel.py	(original)

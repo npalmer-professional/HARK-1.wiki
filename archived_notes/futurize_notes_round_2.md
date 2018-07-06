@@ -6,7 +6,9 @@ Using these two commands to futurize, as it will just spit out the text itself:
     futurize -w filename.py >> ~/workspace/HARK-1.wiki/futurize_notes_round_2.md
 
 
-Note: something new which i did not encounter previously is the need for relative vs absolute imports. See the first examples below. 
+Note that there will often be two entries in thsi document for each file, due to running two commands above. (Occassionally a minor manual change will make the automated change from the second command unecessary, leading to only one entry.)
+
+Note: something new which I did not encounter previously is the need for relative vs absolute imports. See the first examples below. 
 
 I think the way to test this is to run all of this, then see if I can run a script anywhere. Hmmmm. 
 
@@ -1436,3 +1438,376 @@ RefactoringTool: No changes to ./HARK/ConsumptionSaving/Demos/MPC_credit_vs_MPC_
  from HARK.simulation import drawDiscrete         # Method for sampling from a discrete distribution
  from HARK.estimation import minimizeNelderMead, bootstrapSampleFromData # Estimation methods
  import numpy as np                              # Numeric Python
+
+
+--- ./HARK/cstwMPC/cstwMPC.py	(original)
++++ ./HARK/cstwMPC/cstwMPC.py	(refactored)
+@@ -4,6 +4,8 @@
+ from __future__ import division, print_function
+ from __future__ import absolute_import
+ 
++from builtins import str
++from builtins import range
+ import numpy as np
+ from copy import copy, deepcopy
+ from time import clock
+--- ./HARK/cstwMPC/cstwMPC.py	(original)
++++ ./HARK/cstwMPC/cstwMPC.py	(refactored)
+@@ -4,6 +4,8 @@
+ from __future__ import division, print_function
+ from __future__ import absolute_import
+ 
++from builtins import str
++from builtins import range
+ import numpy as np
+ from copy import copy, deepcopy
+ from time import clock
+--- ./HARK/cstwMPC/MakeCSTWfigs.py	(original)
++++ ./HARK/cstwMPC/MakeCSTWfigs.py	(refactored)
+@@ -3,6 +3,7 @@
+ of the model have been estimated, with the results stored in ./Results.
+ '''
+ 
++from builtins import range
+ import matplotlib.pyplot as plt
+ import csv
+ import numpy as np
+@@ -74,7 +75,7 @@
+ kappa_mean_age = np.array(kappa_mean_age)
+ kappa_lo_beta_age = np.array(kappa_lo_beta_age)
+ kappa_hi_beta_age = np.array(kappa_hi_beta_age)
+-age_list = np.array(range(len(kappa_mean_age)),dtype=float)*0.25 + 24.0
++age_list = np.array(list(range(len(kappa_mean_age))),dtype=float)*0.25 + 24.0
+ f.close()
+ 
+ f = open('./Results/LC_KYbyBeta.txt','r')
+--- ./HARK/cstwMPC/MakeCSTWfigs.py	(original)
++++ ./HARK/cstwMPC/MakeCSTWfigs.py	(refactored)
+@@ -3,6 +3,7 @@
+ of the model have been estimated, with the results stored in ./Results.
+ '''
+ 
++from builtins import range
+ import matplotlib.pyplot as plt
+ import csv
+ import numpy as np
+@@ -74,7 +75,7 @@
+ kappa_mean_age = np.array(kappa_mean_age)
+ kappa_lo_beta_age = np.array(kappa_lo_beta_age)
+ kappa_hi_beta_age = np.array(kappa_hi_beta_age)
+-age_list = np.array(range(len(kappa_mean_age)),dtype=float)*0.25 + 24.0
++age_list = np.array(list(range(len(kappa_mean_age))),dtype=float)*0.25 + 24.0
+ f.close()
+ 
+ f = open('./Results/LC_KYbyBeta.txt','r')
+
+--- ./HARK/cstwMPC/SetupParamsCSTW.py	(original)
++++ ./HARK/cstwMPC/SetupParamsCSTW.py	(refactored)
+@@ -4,6 +4,7 @@
+ 
+ from __future__ import division, print_function
+ 
++from builtins import range
+ import numpy as np
+ import csv
+ from copy import  deepcopy
+--- ./HARK/cstwMPC/SetupParamsCSTW.py	(original)
++++ ./HARK/cstwMPC/SetupParamsCSTW.py	(refactored)
+@@ -4,6 +4,7 @@
+ 
+ from __future__ import division, print_function
+ 
++from builtins import range
+ import numpy as np
+ import csv
+ from copy import  deepcopy
+
+
+
+--- ./HARK/cstwMPC/MakeCSTWfigsForSlides.py	(original)
++++ ./HARK/cstwMPC/MakeCSTWfigsForSlides.py	(refactored)
+@@ -4,8 +4,11 @@
+ imports cstwMPC; there's no need to actually do anything but load the model.
+ '''
+ from __future__ import division, print_function
++from __future__ import absolute_import
+ 
+-from cstwMPC import *
++from builtins import str
++from builtins import range
++from .cstwMPC import *
+ import matplotlib.pyplot as plt
+ 
+ plot_range = (0.0,30.0)
+--- ./HARK/cstwMPC/MakeCSTWfigsForSlides.py	(original)
++++ ./HARK/cstwMPC/MakeCSTWfigsForSlides.py	(refactored)
+@@ -4,8 +4,11 @@
+ imports cstwMPC; there's no need to actually do anything but load the model.
+ '''
+ from __future__ import division, print_function
++from __future__ import absolute_import
+ 
+-from cstwMPC import *
++from builtins import str
++from builtins import range
++from .cstwMPC import *
+ import matplotlib.pyplot as plt
+ 
+ plot_range = (0.0,30.0)
+
+ 
+--- ./HARK/cAndCwithStickyE/StickyEmodel.py	(original)
++++ ./HARK/cAndCwithStickyE/StickyEmodel.py	(refactored)
+@@ -17,6 +17,7 @@
+ Calibrated parameters for each type are found in StickyEparams.
+ '''
+ from __future__ import division
++from builtins import range
+ import numpy as np
+ from ConsAggShockModel import AggShockConsumerType, AggShockMarkovConsumerType, CobbDouglasEconomy, CobbDouglasMarkovEconomy
+ from RepAgentModel import RepAgentConsumerType, RepAgentMarkovConsumerType
+--- ./HARK/cAndCwithStickyE/StickyEmodel.py	(original)
++++ ./HARK/cAndCwithStickyE/StickyEmodel.py	(refactored)
+@@ -17,6 +17,7 @@
+ Calibrated parameters for each type are found in StickyEparams.
+ '''
+ from __future__ import division
++from builtins import range
+ import numpy as np
+ from ConsAggShockModel import AggShockConsumerType, AggShockMarkovConsumerType, CobbDouglasEconomy, CobbDouglasMarkovEconomy
+ from RepAgentModel import RepAgentConsumerType, RepAgentMarkovConsumerType
+
+--- ./HARK/cAndCwithStickyE/StickyE_NO_MARKOV.py	(original)
++++ ./HARK/cAndCwithStickyE/StickyE_NO_MARKOV.py	(refactored)
+@@ -10,16 +10,20 @@
+ the ./Tables directory.  See StickyEparams for calibrated model parameters.
+ '''
+ from __future__ import division
+-
++from __future__ import print_function
++from __future__ import absolute_import
++
++from builtins import str
++from builtins import range
+ import numpy as np
+ from time import clock
+ from copy import deepcopy
+-from StickyEmodel import StickyEconsumerType, StickyErepAgent, StickyCobbDouglasEconomy
++from .StickyEmodel import StickyEconsumerType, StickyErepAgent, StickyCobbDouglasEconomy
+ from HARK.ConsumptionSaving.ConsAggShockModel import SmallOpenEconomy
+ from HARK.utilities import plotFuncs
+ import matplotlib.pyplot as plt
+-import StickyEparams as Params
+-from StickyEtools import makeStickyEdataFile, runStickyEregressions, makeResultsTable,\
++from . import StickyEparams as Params
++from .StickyEtools import makeStickyEdataFile, runStickyEregressions, makeResultsTable,\
+                   runStickyEregressionsInStata, makeParameterTable, makeEquilibriumTable,\
+                   makeMicroRegressionTable, extractSampleMicroData, makeuCostVsPiFig
+ 
+--- ./HARK/cAndCwithStickyE/StickyE_NO_MARKOV.py	(original)
++++ ./HARK/cAndCwithStickyE/StickyE_NO_MARKOV.py	(refactored)
+@@ -10,16 +10,20 @@
+ the ./Tables directory.  See StickyEparams for calibrated model parameters.
+ '''
+ from __future__ import division
+-
++from __future__ import print_function
++from __future__ import absolute_import
++
++from builtins import str
++from builtins import range
+ import numpy as np
+ from time import clock
+ from copy import deepcopy
+-from StickyEmodel import StickyEconsumerType, StickyErepAgent, StickyCobbDouglasEconomy
++from .StickyEmodel import StickyEconsumerType, StickyErepAgent, StickyCobbDouglasEconomy
+ from HARK.ConsumptionSaving.ConsAggShockModel import SmallOpenEconomy
+ from HARK.utilities import plotFuncs
+ import matplotlib.pyplot as plt
+-import StickyEparams as Params
+-from StickyEtools import makeStickyEdataFile, runStickyEregressions, makeResultsTable,\
++from . import StickyEparams as Params
++from .StickyEtools import makeStickyEdataFile, runStickyEregressions, makeResultsTable,\
+                   runStickyEregressionsInStata, makeParameterTable, makeEquilibriumTable,\
+                   makeMicroRegressionTable, extractSampleMicroData, makeuCostVsPiFig
+ 
+
+--- ./HARK/cAndCwithStickyE/StickyE_MAIN.py	(original)
++++ ./HARK/cAndCwithStickyE/StickyE_MAIN.py	(refactored)
+@@ -6,17 +6,21 @@
+ the tables directory.  See StickyEparams for calibrated model parameters.
+ '''
+ from __future__ import division
++from __future__ import print_function
++from __future__ import absolute_import
++from builtins import str
++from builtins import range
+ import os
+ import numpy as np
+ import csv
+ from time import clock
+ from copy import deepcopy
+-from StickyEmodel import StickyEmarkovConsumerType, StickyEmarkovRepAgent, StickyCobbDouglasMarkovEconomy
++from .StickyEmodel import StickyEmarkovConsumerType, StickyEmarkovRepAgent, StickyCobbDouglasMarkovEconomy
+ from HARK.ConsumptionSaving.ConsAggShockModel import SmallOpenMarkovEconomy
+ from HARK.utilities import plotFuncs
+ import matplotlib.pyplot as plt
+-import StickyEparams as Params
+-from StickyEtools import makeStickyEdataFile, runStickyEregressions, makeResultsTable,\
++from . import StickyEparams as Params
++from .StickyEtools import makeStickyEdataFile, runStickyEregressions, makeResultsTable,\
+                   runStickyEregressionsInStata, makeParameterTable, makeEquilibriumTable,\
+                   makeMicroRegressionTable, extractSampleMicroData, makeuCostVsPiFig, \
+                   makeValueVsAggShkVarFig, makeValueVsPiFig
+--- ./HARK/cAndCwithStickyE/StickyE_MAIN.py	(original)
++++ ./HARK/cAndCwithStickyE/StickyE_MAIN.py	(refactored)
+@@ -6,17 +6,21 @@
+ the tables directory.  See StickyEparams for calibrated model parameters.
+ '''
+ from __future__ import division
++from __future__ import print_function
++from __future__ import absolute_import
++from builtins import str
++from builtins import range
+ import os
+ import numpy as np
+ import csv
+ from time import clock
+ from copy import deepcopy
+-from StickyEmodel import StickyEmarkovConsumerType, StickyEmarkovRepAgent, StickyCobbDouglasMarkovEconomy
++from .StickyEmodel import StickyEmarkovConsumerType, StickyEmarkovRepAgent, StickyCobbDouglasMarkovEconomy
+ from HARK.ConsumptionSaving.ConsAggShockModel import SmallOpenMarkovEconomy
+ from HARK.utilities import plotFuncs
+ import matplotlib.pyplot as plt
+-import StickyEparams as Params
+-from StickyEtools import makeStickyEdataFile, runStickyEregressions, makeResultsTable,\
++from . import StickyEparams as Params
++from .StickyEtools import makeStickyEdataFile, runStickyEregressions, makeResultsTable,\
+                   runStickyEregressionsInStata, makeParameterTable, makeEquilibriumTable,\
+                   makeMicroRegressionTable, extractSampleMicroData, makeuCostVsPiFig, \
+                   makeValueVsAggShkVarFig, makeValueVsPiFig
+
+--- ./HARK/cAndCwithStickyE/StickyEtools.py	(original)
++++ ./HARK/cAndCwithStickyE/StickyEtools.py	(refactored)
+@@ -2,7 +2,10 @@
+ This module holds some data tools used in the cAndCwithStickyE project.
+ """
+ from __future__ import division
+-
++from __future__ import absolute_import
++
++from builtins import str
++from builtins import range
+ import os
+ import csv
+ import numpy as np
+@@ -14,7 +17,7 @@
+ import subprocess
+ from HARK.utilities import CRRAutility
+ from HARK.interpolation import LinearInterp
+-from StickyEparams import results_dir, tables_dir, figures_dir, UpdatePrb, PermShkAggVar
++from .StickyEparams import results_dir, tables_dir, figures_dir, UpdatePrb, PermShkAggVar
+ UpdatePrbBase = UpdatePrb
+ PermShkAggVarBase = PermShkAggVar
+ 
+--- ./HARK/cAndCwithStickyE/StickyEtools.py	(original)
++++ ./HARK/cAndCwithStickyE/StickyEtools.py	(refactored)
+@@ -2,7 +2,10 @@
+ This module holds some data tools used in the cAndCwithStickyE project.
+ """
+ from __future__ import division
+-
++from __future__ import absolute_import
++
++from builtins import str
++from builtins import range
+ import os
+ import csv
+ import numpy as np
+@@ -14,7 +17,7 @@
+ import subprocess
+ from HARK.utilities import CRRAutility
+ from HARK.interpolation import LinearInterp
+-from StickyEparams import results_dir, tables_dir, figures_dir, UpdatePrb, PermShkAggVar
++from .StickyEparams import results_dir, tables_dir, figures_dir, UpdatePrb, PermShkAggVar
+ UpdatePrbBase = UpdatePrb
+ PermShkAggVarBase = PermShkAggVar
+ 
+
+--- ./HARK/cAndCwithStickyE/StickyEparams.py	(original)
++++ ./HARK/cAndCwithStickyE/StickyEparams.py	(refactored)
+@@ -13,6 +13,7 @@
+ the Market instance as well as the consumers themselves.  All parameters are quarterly.
+ '''
+ from __future__ import division
++from builtins import range
+ import numpy as np
+ from copy import copy
+ from HARK.utilities import approxUniform
+--- ./HARK/cAndCwithStickyE/StickyEparams.py	(original)
++++ ./HARK/cAndCwithStickyE/StickyEparams.py	(refactored)
+@@ -13,6 +13,7 @@
+ the Market instance as well as the consumers themselves.  All parameters are quarterly.
+ '''
+ from __future__ import division
++from builtins import range
+ import numpy as np
+ from copy import copy
+ from HARK.utilities import approxUniform
+ 
+ 
+ 
+RefactoringTool: No changes to ./Testing/MultithreadDemo.py
+
+
+
+--- ./Testing/ModelTesting.py	(original)
++++ ./Testing/ModelTesting.py	(refactored)
+@@ -74,7 +74,7 @@
+         dict_of_min_max_and_N = {key:(value-self._multiplier*value,  # the min
+                                       value+self._multiplier*value,  # the max
+                                       self.N_param_values_in_range)  # number of param values to try
+-                                      for key,value in self._base_primitives.iteritems()}
++                                      for key,value in self._base_primitives.items()}
+ 
+         N_combinations = self.N_param_values_in_range**len(self._base_primitives)
+ 
+@@ -103,7 +103,7 @@
+         parameterLists = []
+         keyOrder       = []
+         parametersToTest     = []
+-        for key,value in self.dict_of_min_max_and_N.items():
++        for key,value in list(self.dict_of_min_max_and_N.items()):
+             parameterRange = np.linspace(*value)
+             parameterLists.append(parameterRange)
+             keyOrder.append(key)
+--- ./Testing/ModelTesting.py	(original)
++++ ./Testing/ModelTesting.py	(refactored)
+@@ -74,7 +74,7 @@
+         dict_of_min_max_and_N = {key:(value-self._multiplier*value,  # the min
+                                       value+self._multiplier*value,  # the max
+                                       self.N_param_values_in_range)  # number of param values to try
+-                                      for key,value in self._base_primitives.iteritems()}
++                                      for key,value in self._base_primitives.items()}
+ 
+         N_combinations = self.N_param_values_in_range**len(self._base_primitives)
+ 
+@@ -103,7 +103,7 @@
+         parameterLists = []
+         keyOrder       = []
+         parametersToTest     = []
+-        for key,value in self.dict_of_min_max_and_N.items():
++        for key,value in list(self.dict_of_min_max_and_N.items()):
+             parameterRange = np.linspace(*value)
+             parameterLists.append(parameterRange)
+             keyOrder.append(key)
+
+
+RefactoringTool: No files need to be modified.
+
+RefactoringTool: No changes to ./Testing/Comparison_UnitTests.py
+
+RefactoringTool: No changes to ./Testing/TractableBufferStockModel_UnitTests.py
+
+
+

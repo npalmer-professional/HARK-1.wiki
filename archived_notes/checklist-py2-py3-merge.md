@@ -19,10 +19,6 @@ This will be a bit painful but should be pretty thorough.
 
 Here are all python files from newest version of HARK. I will basically go through each major chunk and make sure that 
 
-- [ ] ./HARK/setup.py
-    - note: doesn't seem to run on own without error in either py2 or py3 -- nto sure if supposed to
-    - follow up with others.
-
 - [x] ./HARK/HARK/
     - [x] estimation.py
     - [x] interpolation.py
@@ -34,9 +30,8 @@ Here are all python files from newest version of HARK. I will basically go throu
 
 - [ ] ./HARK/HARK/ConsumptionSaving/
     - [x] ConsIndShockModel.py
-    - [ ] ConsAggShockModel.py
+    - [x] ConsAggShockModel.py
         - [x] Run the "simplest" examples x2
-        - [ ] Run the full examples, which can take a while
 
 - [ ] ./HARK/HARK/ConsumptionSaving/
     - [x] ConsMarkovModel.py
@@ -56,15 +51,11 @@ Here are all python files from newest version of HARK. I will basically go throu
     - [x] MPC_credit_vs_MPC_income.py
     - [x] Chinese_Growth.py
     - [x] NonDurables_During_Great_Recession.py
-    - [x] __init__.py
+    - [.] __init__.py
 
 - [ ] ./HARK/HARK/ConsumptionSaving/ConsIndShockModelDemos/
-    - [x] Try-Alternative-Parameter-Values.py
+    - [x] TryAlternativeParameterValues.py
     - [x] __init__.py
-
-
-- [ ] NOTE: NEED TO RE-RUN ALL ITEMS ABOVE UNDER PY2 and PY3 to see if change required for HARK.core will affect anything!
-
 
 - [x] ./HARK/HARK/FashionVictim/
     - [x] FashionVictimParams.py
@@ -78,35 +69,32 @@ Here are all python files from newest version of HARK. I will basically go throu
     - [x] __init__.py
 
 - [ ] ./HARK/HARK/cstwMPC/
-    - [ ] cstwMPC.py
-    - [ ] MakeCSTWfigs.py
-    - [ ] SetupParamsCSTW.py
-    - [ ] MakeCSTWfigsForSlides.py
-    - [ ] __init__.py
+    - [x] cstwMPC.py
+    - [x] SetupParamsCSTW.py
+    - [?] MakeCSTWfigs.py
+    - [?] MakeCSTWfigsForSlides.py
+    - [x] __init__.py
     - [ ] cstwMPCold.py
     - [ ] SetupParamsCSTWold.py
 
 - [ ] ./HARK/HARK/cAndCwithStickyE/
-    - [ ] StickyEmodel.py
-    - [ ] StickyE_NO_MARKOV.py
-    - [ ] StickyE_MAIN.py
-    - [ ] StickyEtools.py
-    - [ ] StickyEparams.py
-    - [ ] __init__.py
+    - [x] StickyEmodel.py
+    - [:] StickyE_NO_MARKOV.py
+        - Note: this crashes my computer every time -- fills memory immediately.
+    - [x] StickyE_MAIN.py
+    - [x] StickyEtools.py
+    - [x] StickyEparams.py
+    - [x] __init__.py
 
 - [ ] ./HARK/Testing/
-    - [ ] MultithreadDemo.py
-    - [ ] ModelTesting.py
-    - [ ] HARKutilities_UnitTests.py
-    - [ ] Comparison_UnitTests.py
-    - [ ] TractableBufferStockModel_UnitTests.py
+    - [x] MultithreadDemo.py
+    - [x] ModelTesting.py
+        - unclear if working properly
+    - [x] HARKutilities_UnitTests.py
+    - [x] Comparison_UnitTests.py
+    - [x] TractableBufferStockModel_UnitTests.py
 
 - [ ] ./HARK/Documentation/conf.py
-
-
-
-
-
-
+    - This not futurized because not part of HARK
 
 

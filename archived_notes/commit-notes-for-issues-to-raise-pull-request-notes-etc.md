@@ -45,7 +45,7 @@ NOTE: renamed Try-Alternative-Parameter-Values.py to TryAlternativeParameterValu
 NOTE: Under Python 3, we now get this error when running FashionVictim.demo():
 
     AttributeError: Can't pickle local object 'FashionVictimType.update.<locals>.<lambda>'
-    
+      
 This appears to be a difference in how pickle works under old vs new Py. Hmmmmm. Need to do two things: 
 
 1. Actually track down and solve this error
@@ -57,5 +57,76 @@ NOTE: Error that appears when running StructuralEstimation:
     AttributeError: 'TempConsumerType' object has no attribute 'PermGroFacAgg'
 
 Because I wanted to ge this running, I appled the "quick fix" of just adding this attribute to the EstimationParameters.py file. See that file for how to make this error re-appear for fixing purposes. Longer-term we should probably make this a nicer fix by changing the method call. 
+
+
+
+Note: for cstwMPC this integer division needs to be confirmed as correct: 
+This line:
+    replication_factor = len(self.agents)/param_count
+replaced with this line:
+    replication_factor = len(self.agents) // param_count
+NOTE ALSO that using "old_div" doesn't work under my standard Anaconda install, because (according to Google) I need to do an extra instalation step. I think that is highly not desirable here for many reasons.
+
+
+
+Note: for these files for cstwMPC, there are some errors that appear to be because the values just don't exist: 
+
+- MakeCSTWfigsForSlides:
+    - from HARK.cstwMPC import MakeCSTWfigsForSlides
+    - NameError: name 'InfiniteType' is not defined
+
+- MakeCSTWfigs:
+    - from HARK.cstwMPC import MakeCSTWfigs
+    - FileNotFoundError: [Errno 2] No such file or directory: './HARK-1/HARK/cstwMPC/Results/LCbetaPointNetWorthLorenzFig.txt'
+
+
+Note: this files in cstwMPC were *not* updated:
+
+- cstwMPCold.py
+- SetupParamsCSTWold.py
+
+Need to confirm if they need updating. 
+
+
+cstwMPC, cAndCwithStickyE,
+
+
+Note: In cstwMPC, for a number of files we need to explicitly define the path to the current file. This is due to the new HARK package structure. Here's the line I use in these files to fine the current file path (what we typically would refer to as "./") :
+    import os
+    my_file_path = os.path.dirname(os.path.abspath(__file__))
+    
+
+Note: In cAndCwithStickyE, for a number of files we need to explicitly define the path to the current file. This is due to the new HARK package structure. Here's the line I use in these files to fine the current file path (what we typically would refer to as "./") :
+    import os
+    my_file_path = os.path.dirname(os.path.abspath(__file__))
+
+
+Note: In cAndCwithStickyE.StickyEtools, I had to make all strings "raw" strings because otherwise the "\u" characters messed things up. Essentially that means starting all strings with the letter 'r'. For example:
+    "a string"  becomes r"a string"
+This needs to be confirmed as reasonable by someone who uses this regularly. 
+
+Note: In cAndCwithStickyE.StickyE_MAIN, the only procedures that were tested were -- further testing by another person familiar with the code should likely be done:
+
+    # Choose which models to do work for
+    do_SOE  = False
+    do_DSGE = False
+    do_RA   = True
+
+    # Choose what kind of work to do for each model
+    run_models = True       # Whether to solve models and generate new simulated data
+    calc_micro_stats = False # Whether to calculate microeconomic statistics (only matters when run_models is True)
+    make_tables = False      # Whether to make LaTeX tables in the /Tables folder
+    use_stata = False        # Whether to use Stata to run the simulated time series regressions
+    save_data = False        # Whether to save data for use in Stata (as a tab-delimited text file)
+    run_ucost_vs_pi = False  # Whether to run an exercise that finds the cost of stickiness as it varies with update probability
+    run_value_vs_aggvar = False # Whether to run an exercise to find value at birth vs variance of aggregate permanent shocks
+
+
+Note: on HARK-1/Testing/ I simply confirmed that these files would execute. It is unclear if these are doing what we want them to do, however they are lowest on the priority list so I leave them as-is.
+
+
+
+
+
 
 
